@@ -506,7 +506,7 @@ app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
         console.log(response,"response")
 
 
-        let html = await response?.text();
+       let html = response.data;
 
         // CONDITION 1: Existing HLS player
         html = html.replace(
@@ -751,7 +751,7 @@ app.get("/casino/:id",    checkDomain(CASINO_WHITELIST), async (req, res) => {
 
         const response = await fetchHTML(url);
 
-        let html = await response.text();
+        let html = response.data;
 
         console.log("Original HTML:", html);
 

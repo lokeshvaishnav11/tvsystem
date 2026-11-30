@@ -503,6 +503,7 @@ app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
         // });
 
         const response = await fetchHTML(url);
+        console.log(response,"response")
 
 
         let html = await response?.text();

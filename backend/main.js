@@ -285,6 +285,7 @@ const http = require("node:http");
 const { Readable } = require("node:stream");
 const { pipeline } = require("node:stream/promises");
 const WebSocket = require("ws");
+const axios = require("axios");
 const { SocksProxyAgent } = require("socks-proxy-agent");
 
 const app = express();

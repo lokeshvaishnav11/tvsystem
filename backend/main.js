@@ -300,11 +300,125 @@ const HLS_UPSTREAM = "https://cdn-2-m3u8.uhdmovies.online";
 // Configure an upstream you are authorized to relay.
 const WS_UPSTREAM = "wss://ws-casino-stream.uhdmovies.online";
 
+// const HEADERS = {
+//     Origin: "https://35peti.com",
+//     Referer: "https://35peti.com/"
+// };
+
+
+const SPORTS_WHITELIST = [
+    "admin.betx99.co",
+    "admin.star-99.com",
+    "nataraj9.com",
+    "allpanel6.app",
+    "dhamaka365.com",
+    "betx99.co",
+    "star-99.com",
+    "titans.guru",
+    "tigerexc99.com",
+    "stake369.com"
+];
+
+// =============================================
+// CASINO DOMAIN WHITELIST
+// =============================================
+
+const CASINO_WHITELIST = [
+    "admin.betx99.co",
+    "admin.star-99.com",
+    "nataraj9.com",
+    "allpanel6.app",
+    "dhamaka365.com",
+    "betx99.co",
+    "star-99.com",
+    "titans.guru",
+    "tigerexc99.com",
+    "stake369.com"
+];
+
+
+const PROXY_URL = "socks5h://127.0.0.1:9050";
+
+const proxyAgent = PROXY_URL
+    ? new SocksProxyAgent(PROXY_URL)
+    : undefined;
 const HEADERS = {
     Origin: "https://35peti.com",
     Referer: "https://35peti.com/"
 };
 
+// =============================================
+// DOMAIN RESTRICTION + NESTED IFRAME
+// =============================================
+
+function checkDomain(whitelist) {
+    return (req, res, next) => {
+
+        res.setHeader("Cache-Control", "private, no-store");
+
+        res.setHeader(
+            "Content-Security-Policy",
+            "frame-ancestors " +
+            (whitelist.length
+                ? whitelist.map(domain => `https://${domain}`).join(" ")
+                : "'none'")
+        );
+
+        try {
+            const source =
+                req.headers.referer ||
+                req.headers.origin;
+
+            if (!source) {
+                return res.status(403).send(
+                    "Domain not whitelisted"
+                );
+            }
+
+            const hostname = new URL(source)
+                .hostname.toLowerCase();
+
+            const allowed = whitelist.some(
+                domain => domain.toLowerCase() === hostname
+            );
+
+            if (!allowed) {
+                console.log("Blocked domain:", hostname);
+
+                return res.status(403).send(
+                    "Domain not whitelisted"
+                );
+            }
+
+            console.log("Allowed domain:", hostname);
+
+            return next();
+
+        } catch (error) {
+            return res.status(403).send(
+                "Domain not whitelisted"
+            );
+        }
+    };
+}
+
+async function fetchHTML(url) {
+    return axios.get(url, {
+        httpAgent: proxyAgent,
+        httpsAgent: proxyAgent,
+        proxy: false,
+
+        headers: {
+            Accept: "text/html",
+            ...HEADERS
+        },
+
+        timeout: 20000,
+        maxRedirects: 0,
+        responseType: "text",
+        validateStatus: () => true
+    });
+}
 // ---------------------------------------------
 // STATIC FILES
 // ---------------------------------------------
@@ -371,7 +485,7 @@ app.use(
 // });
 
 
-app.get("/sport/:id", async (req, res) => {
+app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
     try {
         const id = encodeURIComponent(req.params.id);
 
@@ -379,15 +493,18 @@ app.get("/sport/:id", async (req, res) => {
 
         console.log("Fetching:", url);
 
-        const response = await fetch(url, {
-            method: "GET",
-            headers: {
-                Accept: "text/html",
-                ...HEADERS
-            }
-        });
+        // const response = await fetch(url, {
+        //     method: "GET",
+        //     headers: {
+        //         Accept: "text/html",
+        //         ...HEADERS
+        //     }
+        // });
 
-        let html = await response.text();
+        const response = await fetchHTML(url);
+
+
+        let html = await response?.text();
 
         // CONDITION 1: Existing HLS player
         html = html.replace(
@@ -614,7 +731,7 @@ app.get("/lok-stream-1234/*path", async (req, res) => {
 // CASINO HTML
 // ---------------------------------------------
 
-app.get("/casino/:id", async (req, res) => {
+app.get("/casino/:id",    checkDomain(CASINO_WHITELIST), async (req, res) => {
     try {
         const id = encodeURIComponent(req.params.id);
 
@@ -622,13 +739,15 @@ app.get("/casino/:id", async (req, res) => {
 
         console.log("Fetching:", url);
 
-        const response = await fetch(url, {
-            method: "GET",
-            headers: {
-                Accept: "text/html",
-                ...HEADERS
-            }
-        });
+        // const response = await fetch(url, {
+        //     method: "GET",
+        //     headers: {
+        //         Accept: "text/html",
+        //         ...HEADERS
+        //     }
+        // });
+
+        const response = await fetchHTML(url);
 
         let html = await response.text();
 

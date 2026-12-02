@@ -317,7 +317,10 @@ const SPORTS_WHITELIST = [
     "star-99.com",
     "titans.guru",
     "tigerexc99.com",
-    "stake369.com"
+    "stake369.com",
+    "bsix11.com",
+    "lime999.xyz",
+    "xingbobet.online"
 ];
 
 // =============================================
@@ -334,7 +337,10 @@ const CASINO_WHITELIST = [
     "star-99.com",
     "titans.guru",
     "tigerexc99.com",
-    "stake369.com"
+    "stake369.com",
+    "bsix11.com",
+    "lime999.xyz",
+    "xingbobet.online"
 ];
 
 

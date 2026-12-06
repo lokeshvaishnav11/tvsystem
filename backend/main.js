@@ -320,7 +320,8 @@ const SPORTS_WHITELIST = [
     "stake369.com",
     "bsix11.com",
     "lime999.xyz",
-    "xingbobet.online"
+    "xingbobet.online",
+    "khelmantra007.com"
 ];
 
 // =============================================

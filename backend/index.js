@@ -612,7 +612,7 @@ const HEADERS = {
 
 // ---------------------------------------------
 
-
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use(
 
@@ -653,6 +653,20 @@ app.use(
     )
 
 );
+
+
+app.use(
+
+    "/minlodar",
+
+    express.static(
+
+        path.join(__dirname, "public", "minlodar")
+
+    )
+
+);
+
 
 // ---------------------------------------------
 
@@ -893,6 +907,136 @@ app.get("/sport/:id", async (req, res) => {
 
 });
 
+
+
+// app.get("/e-sports/:id", async (req, res) => {
+
+//     try {
+
+//         const id = encodeURIComponent(req.params.id);
+
+
+
+//         const url = `https://stream-s-43.uhdmovies.online/e-event-tv?id=${id}`;
+
+
+
+//         console.log("Fetching:", url);
+
+
+
+//         const response = await fetch(url, {
+
+//             method: "GET",
+
+//             headers: {
+
+//                 Accept: "text/html",
+
+//                 ...HEADERS
+
+//             }
+
+//         });
+
+
+
+//         let html = await response.text();
+
+
+
+//         // CONDITION 1: Existing HLS player
+
+//         // html = html.replace(
+
+//         //     /httpBaseURL\s*:\s*["'][^"']+["']/,
+
+//         //     'httpBaseURL: "http://localhost:5000/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+
+//         // );
+
+
+
+//         // // CONDITION 2: ARTC / AliPlayer HTML
+
+//         // // Only replace the hostname in artc:// URLs.
+
+//         // html = html.replace(
+
+//         //     /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
+
+//         //     "artc://shayam-hd-movies.akamster.com/artc-stream"
+
+//         // );
+//         // html = injectDomainGuard(html, res.locals.allowedOrigin);
+
+
+
+
+
+//         return res
+
+//             .status(response.status)
+
+//             .type("html")
+
+//             .send(html);
+
+
+
+//     } catch (error) {
+
+//         console.error("Sports fetch error:", error.message);
+
+
+
+//         return res.status(502).send(
+
+//             "Unable to fetch stream HTML"
+
+//         );
+
+//     }
+
+// });
+
+app.get("/e-sports/:id", async (req, res) => {
+    try {
+        const id = encodeURIComponent(req.params.id);
+
+        const url = `https://stream-s-43.uhdmovies.online/e-event-tv?id=${id}`;
+
+        console.log("Fetching:", url);
+
+        const response = await fetch(url, {
+            method: "GET",
+            headers: {
+                Accept: "text/html",
+                ...HEADERS
+            }
+        });
+
+        let html = await response.text();
+
+        // Replace Rocket Loader URL
+        html = html.replace(
+            /\/cdn-cgi\/scripts\/[^/]+\/cloudflare-static\/rocket-loader\.min\.js/g,
+            "/minlodar/rocket-loader.min.js"
+        );
+
+        return res
+            .status(response.status)
+            .type("html")
+            .send(html);
+
+    } catch (error) {
+        console.error("Sports fetch error:", error.message);
+
+        return res.status(502).send(
+            "Unable to fetch stream HTML"
+        );
+    }
+});
 
 
 

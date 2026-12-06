@@ -429,6 +429,7 @@ async function fetchHTML(url) {
 // ---------------------------------------------
 // STATIC FILES
 // ---------------------------------------------
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use(
     "/m3u8player",
@@ -449,6 +450,18 @@ app.use(
     express.static(
         path.join(__dirname, "public", "proxy")
     )
+);
+
+app.use(
+
+    "/minlodar",
+
+    express.static(
+
+        path.join(__dirname, "public", "minlodar")
+
+    )
+
 );
 // ---------------------------------------------
 // SPORTS HTML
@@ -525,6 +538,45 @@ app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
         html = html.replace(
             /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
             "artc://shayam-hd-movies.akamster.com/artc-stream"
+        );
+
+        return res
+            .status(response.status)
+            .type("html")
+            .send(html);
+
+    } catch (error) {
+        console.error("Sports fetch error:", error.message);
+
+        return res.status(502).send(
+            "Unable to fetch stream HTML"
+        );
+    }
+});
+
+
+app.get("/e-sports/:id", async (req, res) => {
+    try {
+        const id = encodeURIComponent(req.params.id);
+
+        const url = `https://stream-s-43.uhdmovies.online/e-event-tv?id=${id}`;
+
+        console.log("Fetching:", url);
+
+        const response = await fetch(url, {
+            method: "GET",
+            headers: {
+                Accept: "text/html",
+                ...HEADERS
+            }
+        });
+
+        let html = await response.text();
+
+        // Replace Rocket Loader URL
+        html = html.replace(
+            /\/cdn-cgi\/scripts\/[^/]+\/cloudflare-static\/rocket-loader\.min\.js/g,
+            "/minlodar/rocket-loader.min.js"
         );
 
         return res

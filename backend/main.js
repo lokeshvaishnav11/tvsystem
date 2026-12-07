@@ -1133,10 +1133,10 @@ server.on("upgrade", (request, socket, head) => {
             // =====================================
 
             console.log("Connecting to upstream:", upstreamUrl.href);
-            const torAgent = new SocksProxyAgent("socks5h://127.0.0.1:9050");
+            // const torAgent = new SocksProxyAgent("socks5h://127.0.0.1:9050");
 
             const upstream = new WebSocket(upstreamUrl.href, {
-                 agent: torAgent,
+                 agent: proxyAgent,
                 perMessageDeflate: false,
                 origin: "https://stream-s-43.uhdmovies.online",
                 referrer: "https://stream-s-43.uhdmovies.online/",

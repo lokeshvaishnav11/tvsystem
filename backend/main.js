@@ -323,6 +323,9 @@ const SPORTS_WHITELIST = [
     "xingbobet.online",
     "khelmantra007.com",
     "vegasbook.ca",
+    "allpanelexch1.xyz",
+    "s3ven777.live",
+    "queenexch9.com"
 ];
 
 // =============================================

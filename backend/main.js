@@ -333,7 +333,7 @@ const SPORTS_WHITELIST = [
 // =============================================
 
 const CASINO_WHITELIST = [
-    "admin.betx99.co",
+     "admin.betx99.co",
     "admin.star-99.com",
     "nataraj9.com",
     "allpanel6.app",
@@ -345,7 +345,12 @@ const CASINO_WHITELIST = [
     "stake369.com",
     "bsix11.com",
     "lime999.xyz",
-    "xingbobet.online"
+    "xingbobet.online",
+    "khelmantra007.com",
+    "vegasbook.ca",
+    "allpanelexch1.xyz",
+    "s3ven777.live",
+    "queenexch9.com"
 ];
 
 
@@ -368,13 +373,13 @@ function checkDomain(whitelist) {
 
         res.setHeader("Cache-Control", "private, no-store");
 
-        res.setHeader(
-            "Content-Security-Policy",
-            "frame-ancestors " +
-            (whitelist.length
-                ? whitelist.map(domain => `https://${domain}`).join(" ")
-                : "'none'")
-        );
+        // res.setHeader(
+        //     "Content-Security-Policy",
+        //     "frame-ancestors " +
+        //     (whitelist.length
+        //         ? whitelist.map(domain => `https://${domain}`).join(" ")
+        //         : "'none'")
+        // );
 
         try {
             const source =

@@ -335,7 +335,7 @@ const SPORTS_WHITELIST = [
 const CASINO_WHITELIST = [
      "admin.betx99.co",
     "admin.star-99.com",
-    "nataraj9.com",
+    // "nataraj9.com",
     "allpanel6.app",
     // "dhamaka365.com",
     "betx99.co",
@@ -350,7 +350,8 @@ const CASINO_WHITELIST = [
     // "vegasbook.ca",
     "allpanelexch1.xyz",
     "s3ven777.live",
-    "queenexch9.com"
+    "queenexch9.com",
+    "allbook9.site"
 ];
 
 

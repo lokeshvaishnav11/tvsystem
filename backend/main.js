@@ -312,7 +312,7 @@ const SPORTS_WHITELIST = [
     "admin.star-99.com",
     "nataraj9.com",
     "allpanel6.app",
-    // "dhamaka365.com",
+    "dhamaka365.com",
     "betx99.co",
     "star-99.com",
     "titans.guru",
@@ -325,7 +325,8 @@ const SPORTS_WHITELIST = [
     // "vegasbook.ca",
     "allpanelexch1.xyz",
     "s3ven777.live",
-    "queenexch9.com"
+    "queenexch9.com",
+    "allbook9.site"
 ];
 
 // =============================================
@@ -337,7 +338,7 @@ const CASINO_WHITELIST = [
     "admin.star-99.com",
     // "nataraj9.com",
     "allpanel6.app",
-    // "dhamaka365.com",
+    "dhamaka365.com",
     "betx99.co",
     "star-99.com",
     "titans.guru",

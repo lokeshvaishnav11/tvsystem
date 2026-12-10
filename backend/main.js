@@ -326,7 +326,8 @@ const SPORTS_WHITELIST = [
     "allpanelexch1.xyz",
     "s3ven777.live",
     "queenexch9.com",
-    "allbook9.site"
+    "allbook9.site",
+    "mourxbet.com"
 ];
 
 // =============================================
@@ -352,7 +353,8 @@ const CASINO_WHITELIST = [
     "allpanelexch1.xyz",
     "s3ven777.live",
     "queenexch9.com",
-    "allbook9.site"
+    "allbook9.site",
+    "mourxbet.com"
 ];
 
 

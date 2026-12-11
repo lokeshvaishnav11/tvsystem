@@ -373,17 +373,62 @@ const HEADERS = {
 // DOMAIN RESTRICTION + NESTED IFRAME
 // =============================================
 
+// function checkDomain(whitelist) {
+//     return (req, res, next) => {
+
+//         res.setHeader("Cache-Control", "private, no-store");
+
+//       res.setHeader(
+//     "Content-Security-Policy",
+//     `frame-ancestors https://${hostname}`
+//      );
+
+//         try {
+//             const source =
+//                 req.headers.referer ||
+//                 req.headers.origin;
+
+//             if (!source) {
+//                 return res.status(403).send(
+//                     "Domain not whitelisted"
+//                 );
+//             }
+
+//             const hostname = new URL(source)
+//                 .hostname.toLowerCase();
+
+//             const allowed = whitelist.some(
+//                 domain => domain.toLowerCase() === hostname
+//             );
+
+//             if (!allowed) {
+//                 console.log("Blocked domain:", hostname);
+
+//                 return res.status(403).send(
+//                     "Domain not whitelisted"
+//                 );
+//             }
+
+//             console.log("Allowed domain:", hostname);
+
+//             return next();
+
+//         } catch (error) {
+//             return res.status(403).send(
+//                 "Domain not whitelisted"
+//             );
+//         }
+//     };
+// }
+
+
 function checkDomain(whitelist) {
     return (req, res, next) => {
 
         res.setHeader("Cache-Control", "private, no-store");
 
-      res.setHeader(
-    "Content-Security-Policy",
-    `frame-ancestors https://${hostname}`
-     );
-
         try {
+
             const source =
                 req.headers.referer ||
                 req.headers.origin;
@@ -402,6 +447,7 @@ function checkDomain(whitelist) {
             );
 
             if (!allowed) {
+
                 console.log("Blocked domain:", hostname);
 
                 return res.status(403).send(
@@ -409,11 +455,22 @@ function checkDomain(whitelist) {
                 );
             }
 
+            // Nested iframe protection
+            // Only current whitelisted domain
+
+            res.setHeader(
+                "Content-Security-Policy",
+                `frame-ancestors https://${hostname}`
+            );
+
             console.log("Allowed domain:", hostname);
 
             return next();
 
         } catch (error) {
+
+            console.error("Domain check error:", error.message);
+
             return res.status(403).send(
                 "Domain not whitelisted"
             );

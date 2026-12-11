@@ -378,13 +378,10 @@ function checkDomain(whitelist) {
 
         res.setHeader("Cache-Control", "private, no-store");
 
-        // res.setHeader(
-        //     "Content-Security-Policy",
-        //     "frame-ancestors " +
-        //     (whitelist.length
-        //         ? whitelist.map(domain => `https://${domain}`).join(" ")
-        //         : "'none'")
-        // );
+      res.setHeader(
+    "Content-Security-Policy",
+    `frame-ancestors https://${hostname}`
+     );
 
         try {
             const source =

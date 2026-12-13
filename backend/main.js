@@ -356,10 +356,10 @@ const CASINO_WHITELIST = [
     "allpanelexch1.xyz",
     "s3ven777.live",
     "queenexch9.com",
-    "allbook9.site",
+    "allbook9.site", // natraj exchange 
     "mourxbet.com",
     "Apigame.online",
-    "exchall99.com"
+    "exchall99.com" // lime 
 ];
 
 
@@ -577,55 +577,139 @@ app.use(
 //     }
 // });
 
+// working 
+// app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
+//     try {
+//         const id = encodeURIComponent(req.params.id);
+
+//         const url = `${UPSTREAM}/sports-stream?id=${id}`;
+
+//         console.log("Fetching:", url);
+
+//         // const response = await fetch(url, {
+//         //     method: "GET",
+//         //     headers: {
+//         //         Accept: "text/html",
+//         //         ...HEADERS
+//         //     }
+//         // });
+
+//         const response = await fetchHTML(url);
+//         console.log(response,"response")
+
+
+//        let html = response.data;
+
+//         // CONDITION 1: Existing HLS player
+//         html = html.replace(
+//             /httpBaseURL\s*:\s*["'][^"']+["']/,
+//             'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+//         );
+
+//         // CONDITION 2: ARTC / AliPlayer HTML
+//         // Only replace the hostname in artc:// URLs.
+//         html = html.replace(
+//             /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
+//             "artc://shayam-hd-movies.akamster.com/artc-stream"
+//         );
+
+//         return res
+//             .status(response.status)
+//             .type("html")
+//             .send(html);
+
+//     } catch (error) {
+//         console.error("Sports fetch error:", error.message);
+
+//         return res.status(502).send(
+//             "Unable to fetch stream HTML"
+//         );
+//     }
+// });
+
+
+const CACHE_TTL_MS = 600;
+const htmlCache = new Map(); // id -> { expiresAt, status, html }
+const inflightRequests = new Map(); // id -> Promise<{ status, html }>
+
+function getCachedEntry(id) {
+    const entry = htmlCache.get(id);
+    if (!entry) return null;
+    if (Date.now() > entry.expiresAt) {
+        htmlCache.delete(id);
+        return null;
+    }
+    return entry;
+}
+
+function transformStreamHtml(rawHtml) {
+    let html = typeof rawHtml === "string" ? rawHtml : String(rawHtml || "");
+
+    // CONDITION 1: Existing HLS player
+    html = html.replace(
+        /httpBaseURL\s*:\s*["'][^"']+["']/,
+        'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+    );
+
+    // CONDITION 2: ARTC / AliPlayer HTML
+    html = html.replace(
+        /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
+        "artc://shayam-hd-movies.akamster.com/artc-stream"
+    );
+
+    return html;
+}
+
+async function fetchAndTransform(id) {
+    const url = `${UPSTREAM}/sports-stream?id=${encodeURIComponent(id)}`;
+    console.log("Fetching upstream:", url);
+
+    const response = await fetchHTML(url);
+    const html = transformStreamHtml(response.data);
+
+    // Sirf 200 status ko cache karo; 429/403/5xx ko cache mat karo
+    if (response.status === 200) {
+        htmlCache.set(id, {
+            expiresAt: Date.now() + CACHE_TTL_MS,
+            status: response.status,
+            html
+        });
+    }
+
+    return {
+        status: response.status,
+        html
+    };
+}
 
 app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
     try {
-        const id = encodeURIComponent(req.params.id);
+        const id = String(req.params.id);
 
-        const url = `${UPSTREAM}/sports-stream?id=${id}`;
+        // 1. Cache hit check
+        const cached = getCachedEntry(id);
+        if (cached) {
+            return res.status(cached.status).type("html").send(cached.html);
+        }
 
-        console.log("Fetching:", url);
+        // 2. Agar same id ke liye request abhi in-flight hai toh usi ka wait karo
+        let promise = inflightRequests.get(id);
+        if (!promise) {
+            promise = fetchAndTransform(id).finally(() => {
+                inflightRequests.delete(id);
+            });
+            inflightRequests.set(id, promise);
+        }
 
-        // const response = await fetch(url, {
-        //     method: "GET",
-        //     headers: {
-        //         Accept: "text/html",
-        //         ...HEADERS
-        //     }
-        // });
-
-        const response = await fetchHTML(url);
-        console.log(response,"response")
-
-
-       let html = response.data;
-
-        // CONDITION 1: Existing HLS player
-        html = html.replace(
-            /httpBaseURL\s*:\s*["'][^"']+["']/,
-            'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
-        );
-
-        // CONDITION 2: ARTC / AliPlayer HTML
-        // Only replace the hostname in artc:// URLs.
-        html = html.replace(
-            /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
-            "artc://shayam-hd-movies.akamster.com/artc-stream"
-        );
-
-        return res
-            .status(response.status)
-            .type("html")
-            .send(html);
-
+        const result = await promise;
+        return res.status(result.status).type("html").send(result.html);
     } catch (error) {
         console.error("Sports fetch error:", error.message);
-
-        return res.status(502).send(
-            "Unable to fetch stream HTML"
-        );
+        return res.status(502).send("Unable to fetch stream HTML");
     }
 });
+
+
 
 
 app.get("/e-sports/:id", async (req, res) => {

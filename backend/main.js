@@ -328,9 +328,12 @@ const SPORTS_WHITELIST = [
     "s3ven777.live",
     "queenexch9.com",
     "allbook9.site",
-    "mourxbet.com",
-    "Apigame.online",
-    "exchall99.com"
+   // "mourxbet.com",
+   // "Apigame.online",
+    "exchall99.com",
+    "baalpha.xyz",
+    "diamondexch9.org",
+    "sportcorebet.com"
 ];
 
 // =============================================
@@ -357,9 +360,12 @@ const CASINO_WHITELIST = [
     "s3ven777.live",
     "queenexch9.com",
     "allbook9.site", // natraj exchange 
-    "mourxbet.com",
-    "Apigame.online",
-    "exchall99.com" // lime 
+   // "mourxbet.com",
+   // "Apigame.online",
+    "exchall99.com" ,// lime 
+    "baalpha.xyz",
+    "diamondexch9.org",
+    "sportcorebet.com"
 ];
 
 

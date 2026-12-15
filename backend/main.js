@@ -372,7 +372,10 @@ const CASINO_WHITELIST = [
 const PROXY_URL = "socks5h://127.0.0.1:9050";
 
 const proxyAgent = PROXY_URL
-    ? new SocksProxyAgent(PROXY_URL)
+    ? new SocksProxyAgent(PROXY_URL, {
+        keepAlive: true,
+        maxSockets: 50
+    })
     : undefined;
 const HEADERS = {
     Origin: "https://35peti.com",

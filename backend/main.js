@@ -333,7 +333,8 @@ const SPORTS_WHITELIST = [
     "exchall99.com",
     "baalpha.xyz",
     "diamondexch9.org",
-    "sportcorebet.com"
+    "sportcorebet.com",
+    "dev.codequore.in"
 ];
 
 // =============================================
@@ -365,7 +366,8 @@ const CASINO_WHITELIST = [
     "exchall99.com" ,// lime 
     "baalpha.xyz",
     "diamondexch9.org",
-    "sportcorebet.com"
+    "sportcorebet.com",
+    "dev.codequore.in"
 ];
 
 

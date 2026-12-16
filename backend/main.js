@@ -334,7 +334,8 @@ const SPORTS_WHITELIST = [
     "baalpha.xyz",
     "diamondexch9.org",
     "sportcorebet.com",
-    "dev.codequore.in"
+    "dev.codequore.in",
+    "gateway.skyamiri.com"
 ];
 
 // =============================================
@@ -367,8 +368,10 @@ const CASINO_WHITELIST = [
     "baalpha.xyz",
     "diamondexch9.org",
     "sportcorebet.com",
-    "dev.codequore.in"
+    "dev.codequore.in",
+    "gateway.skyamiri.com"
 ];
+
 
 
 const PROXY_URL = "socks5h://127.0.0.1:9050";

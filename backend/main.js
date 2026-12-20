@@ -321,9 +321,9 @@ const SPORTS_WHITELIST = [
     "stake369.com",
     //  "bsix11.com",
     "lime999.xyz",
-    "xingbobet.online",
+    // "xingbobet.online",
     "khelmantra007.com",
-    "vegasbook.ca",
+    // "vegasbook.ca",
     "allpanelexch1.xyz",
     "s3ven777.live",
     "queenexch9.com",
@@ -331,11 +331,12 @@ const SPORTS_WHITELIST = [
    // "mourxbet.com",
    // "Apigame.online",
     "exchall99.com",
-    "baalpha.xyz",
-    "diamondexch9.org",
+    // "baalpha.xyz",
+    // "diamondexch9.org",
     "sportcorebet.com",
-    "dev.codequore.in",
-    "gateway.skyamiri.com"
+    // "dev.codequore.in",
+    "gateway.skyamiri.com",
+    "sikka777.live"
 ];
 
 // =============================================
@@ -357,7 +358,7 @@ const CASINO_WHITELIST = [
     "lime999.xyz",
     // "xingbobet.online",
     "khelmantra007.com",
-    "vegasbook.ca",
+    // "vegasbook.ca",
     "allpanelexch1.xyz",
     "s3ven777.live",
     "queenexch9.com",
@@ -365,11 +366,12 @@ const CASINO_WHITELIST = [
    // "mourxbet.com",
    // "Apigame.online",
     "exchall99.com" ,// lime 
-    "baalpha.xyz",
-    "diamondexch9.org",
+    // "baalpha.xyz",
+    // "diamondexch9.org",
     "sportcorebet.com",
-    "dev.codequore.in",
-    "gateway.skyamiri.com"
+    // "dev.codequore.in",
+    "gateway.skyamiri.com",
+    "sikka777.live"
 ];
 
 

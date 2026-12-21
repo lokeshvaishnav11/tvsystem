@@ -336,7 +336,9 @@ const SPORTS_WHITELIST = [
     "sportcorebet.com",
     // "dev.codequore.in",
     "gateway.skyamiri.com",
-    "sikka777.live"
+    "sikka777.live",
+    "tarzanplay.space",
+    "jackpotwinzo.com",
 ];
 
 // =============================================
@@ -371,7 +373,9 @@ const CASINO_WHITELIST = [
     "sportcorebet.com",
     // "dev.codequore.in",
     "gateway.skyamiri.com",
-    "sikka777.live"
+    "sikka777.live",
+    "tarzanplay.space",
+    "jackpotwinzo.com",
 ];
 
 

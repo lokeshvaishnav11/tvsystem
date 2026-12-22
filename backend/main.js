@@ -287,6 +287,7 @@ const { pipeline } = require("node:stream/promises");
 const WebSocket = require("ws");
 const axios = require("axios");
 const { SocksProxyAgent } = require("socks-proxy-agent");
+const net = require("net");
 
 const app = express();
 
@@ -316,7 +317,7 @@ const SPORTS_WHITELIST = [
     "tula777.com",
     "betx99.co",
     "star-99.com",
-    "titans.guru",
+    // "titans.guru",
     // "tigerexc99.com",
     "stake369.com",
     //  "bsix11.com",
@@ -328,7 +329,7 @@ const SPORTS_WHITELIST = [
     "s3ven777.live",
     "queenexch9.com",
     "allbook9.site",
-   // "mourxbet.com",
+   "mourxbet.com",
    // "Apigame.online",
     "exchall99.com",
     // "baalpha.xyz",
@@ -353,7 +354,7 @@ const CASINO_WHITELIST = [
     "tula777.com",
     "betx99.co",
     "star-99.com",
-    "titans.guru",
+    // "titans.guru",
     // "tigerexc99.com",
     "stake369.com",
     // "bsix11.com",
@@ -502,26 +503,133 @@ function checkDomain(whitelist) {
     };
 }
 
-async function fetchHTML(url) {
-    return axios.get(url, {
-        httpAgent: proxyAgent,
-        httpsAgent: proxyAgent,
-        proxy: false,
+// async function fetchHTML(url) {
+//     return axios.get(url, {
+//         httpAgent: proxyAgent,
+//         httpsAgent: proxyAgent,
+//         proxy: false,
 
+//         headers: {
+//             Accept: "text/html",
+//             ...HEADERS
+//         },
+
+//         timeout: 20000,
+//         maxRedirects: 0,
+//         responseType: "text",
+//         validateStatus: () => true
+//     });
+// }
+// ---------------------------------------------
+// STATIC FILES
+// ---------------------------------------------
+
+// new configuration for static files
+
+const TOR_SOCKS_URL = process.env.TOR_PROXY || "socks5h://127.0.0.1:9050";
+const TOR_CTRL_HOST = process.env.TOR_CTRL_HOST || "127.0.0.1";
+const TOR_CTRL_PORT = Number(process.env.TOR_CTRL_PORT || 9051);
+const TOR_CTRL_PASS = process.env.TOR_CTRL_PASS || ""; // agar hashed password set hai to yahan do
+
+const MAX_403_ATTEMPTS = 12;
+
+function rotateTorIp() {
+    return new Promise((resolve) => {
+        const socket = net.createConnection(TOR_CTRL_PORT, TOR_CTRL_HOST);
+        socket.setTimeout(3000);
+
+        let done = false;
+        const finish = (ok) => {
+            if (!done) {
+                done = true;
+                socket.destroy();
+                resolve(ok);
+            }
+        };
+
+        socket.on("connect", () => {
+            const auth = TOR_CTRL_PASS ? `"${TOR_CTRL_PASS}"` : "";
+            socket.write(`AUTHENTICATE ${auth}\r\nSIGNAL NEWNYM\r\nQUIT\r\n`);
+        });
+
+        socket.on("data", (buf) => {
+            const msg = buf.toString();
+            if (msg.includes("250 OK") && msg.includes("NEWNYM")) {
+                finish(true);
+            }
+        });
+
+        socket.on("close", () => finish(true));
+        socket.on("error", (err) => {
+            console.warn("Tor NEWNYM error:", err.message);
+            finish(false);
+        });
+        socket.on("timeout", () => finish(false));
+    });
+}
+
+function isBlockedResponse(status, html = "") {
+    return (
+        status === 403 ||
+        html.includes("403 - ACCESS DENIED") ||
+        html.includes("Domain Not Whitelisted")
+    );
+}
+
+async function fetchHTML(url, freshAgent = null) {
+    const agent = freshAgent || proxyAgent;
+
+    return axios.get(url, {
+        httpAgent: agent,
+        httpsAgent: agent,
+        proxy: false,
         headers: {
             Accept: "text/html",
+            Referer: "https://35peti.com/",
+            Origin: "https://35peti.com",
             ...HEADERS
         },
-
         timeout: 20000,
         maxRedirects: 0,
         responseType: "text",
         validateStatus: () => true
     });
 }
-// ---------------------------------------------
-// STATIC FILES
-// ---------------------------------------------
+
+async function fetchHTMLWithAutoRotate(url, maxAttempts = MAX_403_ATTEMPTS) {
+    let lastResponse = null;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        // Har retry pe naya agent taaki purana keep-alive socket reuse na ho
+        const agent =
+            typeof SocksProxyAgent === "function"
+                ? new SocksProxyAgent(TOR_SOCKS_URL, { keepAlive: false })
+                : proxyAgent;
+
+        const response = await fetchHTML(url, agent);
+        lastResponse = response;
+
+        const html = typeof response.data === "string" ? response.data : "";
+
+        if (response.status === 200 && !isBlockedResponse(response.status, html)) {
+            return response;
+        }
+
+        console.warn(
+            `[casino] attempt ${attempt}/${maxAttempts} got ${response.status} -> rotating IP...`
+        );
+
+        if (attempt < maxAttempts) {
+            await rotateTorIp();
+            await new Promise((r) => setTimeout(r, 1500));
+        }
+    }
+
+    return lastResponse;
+}
+
+
+
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use(
@@ -968,59 +1076,100 @@ app.get("/lok-stream-1234/*path", async (req, res) => {
 // CASINO HTML
 // ---------------------------------------------
 
-app.get("/casino/:id",    checkDomain(CASINO_WHITELIST), async (req, res) => {
+// app.get("/casino/:id",  async (req, res) => {
+//     try {
+//         const id = encodeURIComponent(req.params.id);
+
+//         const url = `${CASINO_UPSTREAM}/casino-stream?id=${id}`;
+
+//         console.log("Fetching:", url);
+
+//         // const response = await fetch(url, {
+//         //     method: "GET",
+//         //     headers: {
+//         //         Accept: "text/html",
+//         //         ...HEADERS
+//         //     }
+//         // });
+
+//         const response = await fetchHTML(url);
+
+//         let html = response.data;
+
+//         console.log("Original HTML:", html);
+
+//         // Only these two casino URL replacements
+
+//         html = html.replaceAll(
+//             "wss://ws-casino-stream.uhdmovies.online",
+//             "wss://shayam-hd-movies.akamster.com"
+//         );
+
+//         html = html.replaceAll(
+//             "https://ws-casino-stream.uhdmovies.online",
+//             "https://shayam-hd-movies.akamster.com"
+//         );
+
+//          html = html.replaceAll(
+//             "/newplayer.min.js",
+//             "/proxy/newplayer.js"
+//         );
+
+//         return res
+//             .status(response.status)
+//             .type("html")
+//             .send(html);
+
+//     } catch (error) {
+//         console.error("Casino fetch error:", error.message);
+
+//         return res.status(502).send(
+//             "Unable to fetch stream HTML"
+//         );
+//     }
+// });
+
+
+
+app.get("/casino/:id", async (req, res) => {
     try {
         const id = encodeURIComponent(req.params.id);
-
         const url = `${CASINO_UPSTREAM}/casino-stream?id=${id}`;
 
         console.log("Fetching:", url);
 
-        // const response = await fetch(url, {
-        //     method: "GET",
-        //     headers: {
-        //         Accept: "text/html",
-        //         ...HEADERS
-        //     }
-        // });
+        const response = await fetchHTMLWithAutoRotate(url, MAX_403_ATTEMPTS);
+        let html = typeof response.data === "string" ? response.data : "";
 
-        const response = await fetchHTML(url);
+        if (response.status !== 200 || isBlockedResponse(response.status, html)) {
+            res.set("Cache-Control", "no-store");
+            return res
+                .status(response.status === 200 ? 403 : response.status)
+                .type("html")
+                .send(html);
+        }
 
-        let html = response.data;
+        html = html
+            .replaceAll(
+                "wss://ws-casino-stream.uhdmovies.online",
+                "wss://shayam-hd-movies.akamster.com"
+            )
+            .replaceAll(
+                "https://ws-casino-stream.uhdmovies.online",
+                "https://shayam-hd-movies.akamster.com"
+            )
+            .replaceAll(
+                "/newplayer.min.js",
+                "/proxy/newplayer.js"
+            );
 
-        console.log("Original HTML:", html);
-
-        // Only these two casino URL replacements
-
-        html = html.replaceAll(
-            "wss://ws-casino-stream.uhdmovies.online",
-            "wss://shayam-hd-movies.akamster.com"
-        );
-
-        html = html.replaceAll(
-            "https://ws-casino-stream.uhdmovies.online",
-            "https://shayam-hd-movies.akamster.com"
-        );
-
-         html = html.replaceAll(
-            "/newplayer.min.js",
-            "/proxy/newplayer.js"
-        );
-
-        return res
-            .status(response.status)
-            .type("html")
-            .send(html);
-
+        res.set("Cache-Control", "no-store");
+        return res.status(response.status).type("html").send(html);
     } catch (error) {
         console.error("Casino fetch error:", error.message);
-
-        return res.status(502).send(
-            "Unable to fetch stream HTML"
-        );
+        return res.status(502).send("Unable to fetch stream HTML");
     }
 });
-
 // ---------------------------------------------
 // HTTP SERVER
 // -----

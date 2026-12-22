@@ -340,6 +340,7 @@ const SPORTS_WHITELIST = [
     "sikka777.live",
     "tarzanplay.space",
     "jackpotwinzo.com",
+    "worldplay777.com",
 ];
 
 // =============================================

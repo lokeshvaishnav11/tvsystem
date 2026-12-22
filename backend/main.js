@@ -1013,7 +1013,7 @@ app.get("/e-sports/:id", async (req, res) => {
 });
 
 
-const ARTC_HTTP_UPSTREAM = "https://stream-cdnx.uhdmovies.online";
+const ARTC_HTTP_UPSTREAM = "https://ws-stream.uhdmovies.online/artc";
 
 app.post("/artc-stream/*streamPath", async (req, res) => {
     try {

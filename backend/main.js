@@ -381,7 +381,7 @@ const CASINO_WHITELIST = [
 
 
 
-const PROXY_URL = "socks5h://127.0.0.1:9050";
+const PROXY_URL = "socks5h://tUzdMI6Ma7GOksG0:S8rvJ4L9Jv581j4I@geo.iproyal.com:12321";
 
 const proxyAgent = PROXY_URL
     ? new SocksProxyAgent(PROXY_URL, {
@@ -390,6 +390,9 @@ const proxyAgent = PROXY_URL
     })
     : undefined;
 const HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
     Origin: "https://35peti.com",
     Referer: "https://35peti.com/"
 };
@@ -577,7 +580,7 @@ function isBlockedResponse(status, html = "") {
 }
 
 async function fetchHTML(url, freshAgent = null) {
-    const agent = freshAgent || proxyAgent;
+    const agent = proxyAgent;
 
     return axios.get(url, {
         httpAgent: agent,
@@ -756,93 +759,7 @@ app.use(
 // });
 
 
-// const CACHE_TTL_MS = 600;
-// const htmlCache = new Map(); // id -> { expiresAt, status, html }
-// const inflightRequests = new Map(); // id -> Promise<{ status, html }>
-
-// function getCachedEntry(id) {
-//     const entry = htmlCache.get(id);
-//     if (!entry) return null;
-//     if (Date.now() > entry.expiresAt) {
-//         htmlCache.delete(id);
-//         return null;
-//     }
-//     return entry;
-// }
-
-// function transformStreamHtml(rawHtml) {
-//     let html = typeof rawHtml === "string" ? rawHtml : String(rawHtml || "");
-
-//     // CONDITION 1: Existing HLS player
-//     html = html.replace(
-//         /httpBaseURL\s*:\s*["'][^"']+["']/,
-//         'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
-//     );
-
-//     // CONDITION 2: ARTC / AliPlayer HTML
-//     html = html.replace(
-//         /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
-//         "artc://shayam-hd-movies.akamster.com/artc-stream"
-//     );
-
-//     return html;
-// }
-
-// async function fetchAndTransform(id) {
-//     const url = `${UPSTREAM}/sports-stream?id=${encodeURIComponent(id)}`;
-//     console.log("Fetching upstream:", url);
-
-//     const response = await fetchHTML(url);
-//     const html = transformStreamHtml(response.data);
-
-//     // Sirf 200 status ko cache karo; 429/403/5xx ko cache mat karo
-//     if (response.status === 200) {
-//         htmlCache.set(id, {
-//             expiresAt: Date.now() + CACHE_TTL_MS,
-//             status: response.status,
-//             html
-//         });
-//     }
-
-//     return {
-//         status: response.status,
-//         html
-//     };
-// }
-
-// app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
-//     try {
-//         const id = String(req.params.id);
-
-//         // 1. Cache hit check
-//         const cached = getCachedEntry(id);
-//         if (cached) {
-//             return res.status(cached.status).type("html").send(cached.html);
-//         }
-
-//         // 2. Agar same id ke liye request abhi in-flight hai toh usi ka wait karo
-//         let promise = inflightRequests.get(id);
-//         if (!promise) {
-//             promise = fetchAndTransform(id).finally(() => {
-//                 inflightRequests.delete(id);
-//             });
-//             inflightRequests.set(id, promise);
-//         }
-
-//         const result = await promise;
-//         return res.status(result.status).type("html").send(result.html);
-//     } catch (error) {
-//         console.error("Sports fetch error:", error.message);
-//         return res.status(502).send("Unable to fetch stream HTML");
-//     }
-// });
-
-
-
 const CACHE_TTL_MS = 600;
-const MAX_SPORTS_403_ATTEMPTS = 12;
-const SPORTS_SOCKS_URL = process.env.TOR_PROXY || "socks5h://127.0.0.1:9050";
-
 const htmlCache = new Map(); // id -> { expiresAt, status, html }
 const inflightRequests = new Map(); // id -> Promise<{ status, html }>
 
@@ -856,14 +773,6 @@ function getCachedEntry(id) {
     return entry;
 }
 
-function isBlockedSportsResponse(status, html = "") {
-    return (
-        status === 403 ||
-        html.includes("403 - ACCESS DENIED") ||
-        html.includes("Domain Not Whitelisted")
-    );
-}
-
 function transformStreamHtml(rawHtml) {
     let html = typeof rawHtml === "string" ? rawHtml : String(rawHtml || "");
 
@@ -875,57 +784,22 @@ function transformStreamHtml(rawHtml) {
 
     // CONDITION 2: ARTC / AliPlayer HTML
     html = html.replace(
-        /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
+          /artc:\/\/ws-stream\.uhdmovies\.online\/artc/g,
         "artc://shayam-hd-movies.akamster.com/artc-stream"
     );
 
     return html;
 }
 
-async function fetchSportsWithAutoRotate(url, maxAttempts = MAX_SPORTS_403_ATTEMPTS) {
-    let lastResponse = null;
-
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        // Har retry pe fresh agent taaki stale keep-alive socket reuse na ho
-        const agent =
-            typeof SocksProxyAgent === "function"
-                ? new SocksProxyAgent(SPORTS_SOCKS_URL, { keepAlive: false })
-                : proxyAgent;
-
-        const response = await fetchHTML(url, agent);
-        lastResponse = response;
-
-        const rawHtml = typeof response.data === "string" ? response.data : String(response.data || "");
-
-        if (response.status === 200 && !isBlockedSportsResponse(response.status, rawHtml)) {
-            return response;
-        }
-
-        console.warn(
-            `[sport] attempt ${attempt}/${maxAttempts} got ${response.status} -> rotating IP...`
-        );
-
-        if (attempt < maxAttempts) {
-            if (typeof rotateTorIp === "function") {
-                await rotateTorIp();
-            }
-            await new Promise((r) => setTimeout(r, 1500));
-        }
-    }
-
-    return lastResponse;
-}
-
 async function fetchAndTransform(id) {
     const url = `${UPSTREAM}/sports-stream?id=${encodeURIComponent(id)}`;
     console.log("Fetching upstream:", url);
 
-    const response = await fetchSportsWithAutoRotate(url, MAX_SPORTS_403_ATTEMPTS);
-    const rawHtml = typeof response.data === "string" ? response.data : String(response.data || "");
-    const html = transformStreamHtml(rawHtml);
+    const response = await fetchHTML(url);
+    const html = transformStreamHtml(response.data);
 
-    // Sirf clean 200 status ko cache karo; 429/403/blocked/5xx ko cache mat karo
-    if (response.status === 200 && !isBlockedSportsResponse(response.status, rawHtml)) {
+    // Sirf 200 status ko cache karo; 429/403/5xx ko cache mat karo
+    if (response.status === 200) {
         htmlCache.set(id, {
             expiresAt: Date.now() + CACHE_TTL_MS,
             status: response.status,
@@ -946,11 +820,10 @@ app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
         // 1. Cache hit check
         const cached = getCachedEntry(id);
         if (cached) {
-            res.set("Cache-Control", "no-store");
             return res.status(cached.status).type("html").send(cached.html);
         }
 
-        // 2. Same id ki in-flight request share karo (duplicate NEWNYM storm se bachne ke liye)
+        // 2. Agar same id ke liye request abhi in-flight hai toh usi ka wait karo
         let promise = inflightRequests.get(id);
         if (!promise) {
             promise = fetchAndTransform(id).finally(() => {
@@ -960,13 +833,143 @@ app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
         }
 
         const result = await promise;
-        res.set("Cache-Control", "no-store");
         return res.status(result.status).type("html").send(result.html);
     } catch (error) {
         console.error("Sports fetch error:", error.message);
         return res.status(502).send("Unable to fetch stream HTML");
     }
 });
+
+
+
+// const CACHE_TTL_MS = 600;
+// const MAX_SPORTS_403_ATTEMPTS = 12;
+// const SPORTS_SOCKS_URL = process.env.TOR_PROXY || "socks5h://127.0.0.1:9050";
+
+// const htmlCache = new Map(); // id -> { expiresAt, status, html }
+// const inflightRequests = new Map(); // id -> Promise<{ status, html }>
+
+// function getCachedEntry(id) {
+//     const entry = htmlCache.get(id);
+//     if (!entry) return null;
+//     if (Date.now() > entry.expiresAt) {
+//         htmlCache.delete(id);
+//         return null;
+//     }
+//     return entry;
+// }
+
+// function isBlockedSportsResponse(status, html = "") {
+//     return (
+//         status === 403 ||
+//         html.includes("403 - ACCESS DENIED") ||
+//         html.includes("Domain Not Whitelisted")
+//     );
+// }
+
+// function transformStreamHtml(rawHtml) {
+//     let html = typeof rawHtml === "string" ? rawHtml : String(rawHtml || "");
+
+//     // CONDITION 1: Existing HLS player
+//     html = html.replace(
+//         /httpBaseURL\s*:\s*["'][^"']+["']/,
+//         'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+//     );
+
+//     // CONDITION 2: ARTC / AliPlayer HTML
+//     html = html.replace(
+//         /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
+//         "artc://shayam-hd-movies.akamster.com/artc-stream"
+//     );
+
+//     return html;
+// }
+
+// async function fetchSportsWithAutoRotate(url, maxAttempts = MAX_SPORTS_403_ATTEMPTS) {
+//     let lastResponse = null;
+
+//     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+//         // Har retry pe fresh agent taaki stale keep-alive socket reuse na ho
+//         const agent =
+//             typeof SocksProxyAgent === "function"
+//                 ? new SocksProxyAgent(SPORTS_SOCKS_URL, { keepAlive: false })
+//                 : proxyAgent;
+
+//         const response = await fetchHTML(url, agent);
+//         lastResponse = response;
+
+//         const rawHtml = typeof response.data === "string" ? response.data : String(response.data || "");
+
+//         if (response.status === 200 && !isBlockedSportsResponse(response.status, rawHtml)) {
+//             return response;
+//         }
+
+//         console.warn(
+//             `[sport] attempt ${attempt}/${maxAttempts} got ${response.status} -> rotating IP...`
+//         );
+
+//         if (attempt < maxAttempts) {
+//             if (typeof rotateTorIp === "function") {
+//                 await rotateTorIp();
+//             }
+//             await new Promise((r) => setTimeout(r, 1500));
+//         }
+//     }
+
+//     return lastResponse;
+// }
+
+// async function fetchAndTransform(id) {
+//     const url = `${UPSTREAM}/sports-stream?id=${encodeURIComponent(id)}`;
+//     console.log("Fetching upstream:", url);
+
+//     const response = await fetchSportsWithAutoRotate(url, MAX_SPORTS_403_ATTEMPTS);
+//     const rawHtml = typeof response.data === "string" ? response.data : String(response.data || "");
+//     const html = transformStreamHtml(rawHtml);
+
+//     // Sirf clean 200 status ko cache karo; 429/403/blocked/5xx ko cache mat karo
+//     if (response.status === 200 && !isBlockedSportsResponse(response.status, rawHtml)) {
+//         htmlCache.set(id, {
+//             expiresAt: Date.now() + CACHE_TTL_MS,
+//             status: response.status,
+//             html
+//         });
+//     }
+
+//     return {
+//         status: response.status,
+//         html
+//     };
+// }
+
+// app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
+//     try {
+//         const id = String(req.params.id);
+
+//         // 1. Cache hit check
+//         const cached = getCachedEntry(id);
+//         if (cached) {
+//             res.set("Cache-Control", "no-store");
+//             return res.status(cached.status).type("html").send(cached.html);
+//         }
+
+//         // 2. Same id ki in-flight request share karo (duplicate NEWNYM storm se bachne ke liye)
+//         let promise = inflightRequests.get(id);
+//         if (!promise) {
+//             promise = fetchAndTransform(id).finally(() => {
+//                 inflightRequests.delete(id);
+//             });
+//             inflightRequests.set(id, promise);
+//         }
+
+//         const result = await promise;
+//         res.set("Cache-Control", "no-store");
+//         return res.status(result.status).type("html").send(result.html);
+//     } catch (error) {
+//         console.error("Sports fetch error:", error.message);
+//         return res.status(502).send("Unable to fetch stream HTML");
+//     }
+// });
 
 
 
@@ -1029,10 +1032,16 @@ app.post("/artc-stream/*streamPath", async (req, res) => {
             return res.status(400).send("Invalid stream path");
         }
 
-        const upstreamUrl = new URL(
-            `/${streamPath}`,
-            ARTC_HTTP_UPSTREAM
-        );
+        // const upstreamUrl = new URL(
+        //     `/${streamPath}`,
+        //     ARTC_HTTP_UPSTREAM
+        // );
+
+
+       const upstreamUrl = new URL(
+    `${streamPath}`,
+    ARTC_HTTP_UPSTREAM + "/"
+);
 
         const headers = {
             "Content-Type":
@@ -1592,7 +1601,7 @@ server.on("upgrade", (request, socket, head) => {
             // const torAgent = new SocksProxyAgent("socks5h://127.0.0.1:9050");
 
             const upstream = new WebSocket(upstreamUrl.href, {
-                 agent: proxyAgent,
+                //  agent: proxyAgent,
                 perMessageDeflate: false,
                 origin: "https://stream-s-43.uhdmovies.online",
                 referrer: "https://stream-s-43.uhdmovies.online/",

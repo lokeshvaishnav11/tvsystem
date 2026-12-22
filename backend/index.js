@@ -868,13 +868,18 @@ app.get("/sport/:id", async (req, res) => {
 
         // Only replace the hostname in artc:// URLs.
 
-        html = html.replace(
+        // html = html.replace(
 
-            /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
+        //     /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
 
-            "artc://shayam-hd-movies.akamster.com/artc-stream"
+        //     "artc://shayam-hd-movies.akamster.com/artc-stream"
 
-        );
+        // );
+
+    html = html.replace(
+    /artc:\/\/ws-stream\.uhdmovies\.online\/artc/g,
+    "artc://localhost:5000/artc-stream"
+);
         html = injectDomainGuard(html, res.locals.allowedOrigin);
 
 
@@ -1041,7 +1046,7 @@ app.get("/e-sports/:id", async (req, res) => {
 
 
 
-const ARTC_HTTP_UPSTREAM = "https://stream-cdnx.uhdmovies.online";
+const ARTC_HTTP_UPSTREAM = "https://ws-stream.uhdmovies.online/artc";
 
 
 
@@ -1079,13 +1084,10 @@ app.post("/artc-stream/*streamPath", async (req, res) => {
 
 
 
-        const upstreamUrl = new URL(
-
-            `/${streamPath}`,
-
-            ARTC_HTTP_UPSTREAM
-
-        );
+       const upstreamUrl = new URL(
+    `${streamPath}`,
+    ARTC_HTTP_UPSTREAM + "/"
+);
 
 
 
@@ -1107,7 +1109,7 @@ app.post("/artc-stream/*streamPath", async (req, res) => {
 
 
 
-        console.log(upstreamUrl)
+        console.log(upstreamUrl,"hello world")
 
 
 

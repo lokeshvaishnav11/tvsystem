@@ -329,7 +329,7 @@ const SPORTS_WHITELIST = [
     "s3ven777.live",
     "queenexch9.com",
     "allbook9.site",
-   "mourxbet.com",
+   "moruxbet.com",
    // "Apigame.online",
     "exchall99.com",
     // "baalpha.xyz",
@@ -367,7 +367,7 @@ const CASINO_WHITELIST = [
     "s3ven777.live",
     "queenexch9.com",
     "allbook9.site", // natraj exchange 
-   "mourxbet.com",
+   "moruxbet.com",
    // "Apigame.online",
     "exchall99.com" ,// lime 
     // "baalpha.xyz",

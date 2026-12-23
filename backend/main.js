@@ -367,7 +367,7 @@ const CASINO_WHITELIST = [
     "s3ven777.live",
     "queenexch9.com",
     "allbook9.site", // natraj exchange 
-   // "mourxbet.com",
+   "mourxbet.com",
    // "Apigame.online",
     "exchall99.com" ,// lime 
     // "baalpha.xyz",

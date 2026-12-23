@@ -324,7 +324,7 @@ const SPORTS_WHITELIST = [
     "lime999.xyz",
     // "xingbobet.online",
     "khelmantra007.com",
-    // "vegasbook.ca",
+    "vegasbook.ca", // 23 dec 2026 done
     "allpanelexch1.xyz",
     "s3ven777.live",
     "queenexch9.com",
@@ -341,6 +341,7 @@ const SPORTS_WHITELIST = [
     "tarzanplay.space",
     "jackpotwinzo.com",
     "worldplay777.com",
+    "BigPlay.win", // start 15 days date 23 dec 2026 pending 
 ];
 
 // =============================================
@@ -362,7 +363,7 @@ const CASINO_WHITELIST = [
     "lime999.xyz",
     // "xingbobet.online",
     "khelmantra007.com",
-    // "vegasbook.ca",
+    "vegasbook.ca",
     "allpanelexch1.xyz",
     "s3ven777.live",
     "queenexch9.com",

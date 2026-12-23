@@ -40,8 +40,8 @@
 //             method: "GET",
 //            headers: {
 //     Accept: "text/html",
-//     Origin: "https://35peti.com",
-//     Referer: "https://35peti.com/"
+//     Origin: "https://allpanelex.site",
+//     Referer: "https://allpanelex.site/"
 // },
             
 //         });
@@ -94,8 +94,8 @@
 //         const response = await fetch(url,{
 //             headers: {
 //                 Accept: "application/vnd.apple.mpegurl",
-//                 Origin: "https://35peti.com",
-//                 Referer: "https://35peti.com/"
+//                 Origin: "https://allpanelex.site",
+//                 Referer: "https://allpanelex.site/"
 //             }
 //         });
 //        res.status(response.status);
@@ -163,8 +163,8 @@
 // //         const response = await fetch(url,{
 // //             headers: {
 // //                 Accept: "application/vnd.apple.mpegurl",
-// //                 Origin: "https://35peti.com",
-// //                 Referer: "https://35peti.com/"
+// //                 Origin: "https://allpanelex.site",
+// //                 Referer: "https://allpanelex.site/"
 // //             }
 // //         });
 // //         const body = await response.text();
@@ -192,8 +192,8 @@
 //     const response = await fetch(url,{
 //             headers: {
 //                 Accept: "application/vnd.apple.mpegurl",
-//                 Origin: "https://35peti.com",
-//                 Referer: "https://35peti.com/"
+//                 Origin: "https://allpanelex.site",
+//                 Referer: "https://allpanelex.site/"
 //             }
 //         });
 //        const buffer = Buffer.from(await response.arrayBuffer());
@@ -228,8 +228,8 @@
 //             method: "GET",
 //             headers: {
 //                 Accept: "text/html",
-//                 Origin: "https://35peti.com",
-//                 Referer: "https://35peti.com/"
+//                 Origin: "https://allpanelex.site",
+//                 Referer: "https://allpanelex.site/"
 //             }
 //         });
 
@@ -303,8 +303,8 @@ const HLS_UPSTREAM = "https://cdn-2-m3u8.uhdmovies.online";
 const WS_UPSTREAM = "wss://ws-casino-stream.uhdmovies.online";
 
 // const HEADERS = {
-//     Origin: "https://35peti.com",
-//     Referer: "https://35peti.com/"
+//     Origin: "https://allpanelex.site",
+//     Referer: "https://allpanelex.site/"
 // };
 
 
@@ -394,8 +394,8 @@ const HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
-    Origin: "https://35peti.com",
-    Referer: "https://35peti.com/"
+    Origin: "https://allpanelex.site",
+    Referer: "https://allpanelex.site/"
 };
 
 // =============================================
@@ -589,8 +589,8 @@ async function fetchHTML(url, freshAgent = null) {
         proxy: false,
         headers: {
             Accept: "text/html",
-            Referer: "https://35peti.com/",
-            Origin: "https://35peti.com",
+            Referer: "https://allpanelex.site/",
+            Origin: "https://allpanelex.site",
             ...HEADERS
         },
         timeout: 20000,

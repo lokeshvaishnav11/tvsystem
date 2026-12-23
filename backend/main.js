@@ -375,9 +375,9 @@ const CASINO_WHITELIST = [
     "sportcorebet.com",
     // "dev.codequore.in",
     "gateway.skyamiri.com",
-    "sikka777.live",
-    "tarzanplay.space",
-    "jackpotwinzo.com",
+    // "sikka777.live",
+    // "tarzanplay.space",
+    // "jackpotwinzo.com",
 ];
 
 

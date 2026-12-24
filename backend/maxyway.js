@@ -1004,8 +1004,42 @@ const AUTO_PLAY_SCRIPT = `
 </script>
 `;
 
+const NOT_IN_PLAY_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Match Status</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #000; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Arial, sans-serif; text-align: center; padding: 20px;
+    }
+    .msg { font-size: 18px; letter-spacing: 0.3px; }
+  </style>
+</head>
+<body>
+  <div class="msg">match is not in inplay wait for some time</div>
+</body>
+</html>`;
+
+function isCountdownEventHtml(html) {
+    return (
+        /Event STARTING Soon/i.test(html) ||
+        (/remainingSeconds/i.test(html) && /timer-box/i.test(html))
+    );
+}
+
 function transformStreamHtml(rawHtml) {
     let html = typeof rawHtml === "string" ? rawHtml : String(rawHtml || "");
+
+    // CONDITION 0: Countdown / pre-match page -> NOT_IN_PLAY_HTML
+    if (isCountdownEventHtml(html)) {
+        return NOT_IN_PLAY_HTML;
+    }
 
     // CONDITION 1: Existing HLS player
     html = html.replace(
@@ -1036,10 +1070,12 @@ async function fetchAndTransform(id) {
     console.log("Fetching upstream:", url);
 
     const response = await fetchHTML(url);
-    const html = transformStreamHtml(response.data);
+    const raw = typeof response.data === "string" ? response.data : String(response.data || "");
+    const notInPlay = isCountdownEventHtml(raw);
+    const html = transformStreamHtml(raw);
 
-    // Sirf 200 status ko cache karo; 429/403/5xx ko cache mat karo
-    if (response.status === 200) {
+    // Sirf 200 status ko cache karo; 429/403/5xx aur pre-match countdown ko cache mat karo
+    if (response.status === 200 && !notInPlay) {
         htmlCache.set(id, {
             expiresAt: Date.now() + CACHE_TTL_MS,
             status: response.status,
@@ -1049,7 +1085,8 @@ async function fetchAndTransform(id) {
 
     return {
         status: response.status,
-        html
+        html,
+        noStore: notInPlay
     };
 }
 
@@ -1074,13 +1111,15 @@ app.get("/sport/:id", async (req, res) => {
         }
 
         const result = await promise;
+        if (result.noStore) {
+            res.set("Cache-Control", "no-store");
+        }
         return res.status(result.status).type("html").send(result.html);
     } catch (error) {
         console.error("Sports fetch error:", error.message);
         return res.status(502).send("Unable to fetch stream HTML");
     }
 });
-
 
 
 

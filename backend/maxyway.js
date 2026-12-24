@@ -1649,6 +1649,15 @@ function injectCasinoSpinnerUi(rawHtml) {
     return `${html}\n${CUSTOM_SPINNER_PATCH_SCRIPT}`;
 }
 
+const PLAYER2_SCRIPT_TAG = `<script src="/play/player2.js" defer></script>`;
+
+function injectCasinoGuard(html) {
+    if (!html || html.includes("/play/player2.js")) return html;
+    if (/<\/body>/i.test(html)) {
+        return html.replace(/<\/body>/i, `${PLAYER2_SCRIPT_TAG}\n</body>`);
+    }
+    return `${html}\n${PLAYER2_SCRIPT_TAG}`;
+}
 app.get("/casino/:id", async (req, res) => {
     try {
         const id = encodeURIComponent(req.params.id);
@@ -1682,6 +1691,7 @@ app.get("/casino/:id", async (req, res) => {
             );
 
         html = injectCasinoSpinnerUi(html);
+        html = injectCasinoGuard(html);
 
         res.set("Cache-Control", "no-store");
         return res.status(response.status).type("html").send(html);

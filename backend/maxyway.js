@@ -238,7 +238,7 @@
 //         // 1. WebSocket URL replace
 //         html = html.replaceAll(
 //             "wss://ws-casino-stream.uhdmovies.online",
-//             "ws://localhost:5000"
+//             "ws://jokerzet.com"
 //         );
 
 //         // 2. HTTPS URL replace
@@ -652,9 +652,9 @@ app.use(
 );
 
 app.use(
-    "/proxy",
+    "/play",
     express.static(
-        path.join(__dirname, "public", "proxy")
+        path.join(__dirname, "public", "play")
     )
 );
 
@@ -775,72 +775,73 @@ function getCachedEntry(id) {
     return entry;
 }
 
-function transformStreamHtml(rawHtml) {
-    let html = typeof rawHtml === "string" ? rawHtml : String(rawHtml || "");
+// function transformStreamHtml(rawHtml) {
+//     let html = typeof rawHtml === "string" ? rawHtml : String(rawHtml || "");
 
-    // CONDITION 1: Existing HLS player
-    html = html.replace(
-        /httpBaseURL\s*:\s*["'][^"']+["']/,
-        'httpBaseURL: "https://jokerzet.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
-    );
+//     // CONDITION 1: Existing HLS player
+//     html = html.replace(
+//         /httpBaseURL\s*:\s*["'][^"']+["']/,
+//         'httpBaseURL: "https://jokerzet.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+//     );
 
-    // CONDITION 2: ARTC / AliPlayer HTML
-    html = html.replace(
-          /artc:\/\/ws-stream\.uhdmovies\.online\/artc/g,
-        "artc://jokerzet.com/artc-stream"
-    );
+//     // CONDITION 2: ARTC / AliPlayer HTML
+//     html = html.replace(
+//           /artc:\/\/ws-stream\.uhdmovies\.online\/artc/g,
+//         "artc://jokerzet.com/artc-stream"
+//     );
 
-    return html;
-}
+//     return html;
+// }
 
-async function fetchAndTransform(id) {
-    const url = `${UPSTREAM}/sports-stream?id=${encodeURIComponent(id)}`;
-    console.log("Fetching upstream:", url);
+// async function fetchAndTransform(id) {
+//     const url = `${UPSTREAM}/sports-stream?id=${encodeURIComponent(id)}`;
+//     console.log("Fetching upstream:", url);
 
-    const response = await fetchHTML(url);
-    const html = transformStreamHtml(response.data);
+//     const response = await fetchHTML(url);
+//     const html = transformStreamHtml(response.data);
 
-    // Sirf 200 status ko cache karo; 429/403/5xx ko cache mat karo
-    if (response.status === 200) {
-        htmlCache.set(id, {
-            expiresAt: Date.now() + CACHE_TTL_MS,
-            status: response.status,
-            html
-        });
-    }
+//     // Sirf 200 status ko cache karo; 429/403/5xx ko cache mat karo
+//     if (response.status === 200) {
+//         htmlCache.set(id, {
+//             expiresAt: Date.now() + CACHE_TTL_MS,
+//             status: response.status,
+//             html
+//         });
+//     }
 
-    return {
-        status: response.status,
-        html
-    };
-}
+//     return {
+//         status: response.status,
+//         html
+//     };
+// }
 
-app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
-    try {
-        const id = String(req.params.id);
+// // checkDomain(SPORTS_WHITELIST)
+// app.get("/sport/:id", async (req, res) => {
+//     try {
+//         const id = String(req.params.id);
 
-        // 1. Cache hit check
-        const cached = getCachedEntry(id);
-        if (cached) {
-            return res.status(cached.status).type("html").send(cached.html);
-        }
+//         // 1. Cache hit check
+//         const cached = getCachedEntry(id);
+//         if (cached) {
+//             return res.status(cached.status).type("html").send(cached.html);
+//         }
 
-        // 2. Agar same id ke liye request abhi in-flight hai toh usi ka wait karo
-        let promise = inflightRequests.get(id);
-        if (!promise) {
-            promise = fetchAndTransform(id).finally(() => {
-                inflightRequests.delete(id);
-            });
-            inflightRequests.set(id, promise);
-        }
+//         // 2. Agar same id ke liye request abhi in-flight hai toh usi ka wait karo
+//         let promise = inflightRequests.get(id);
+//         if (!promise) {
+//             promise = fetchAndTransform(id).finally(() => {
+//                 inflightRequests.delete(id);
+//             });
+//             inflightRequests.set(id, promise);
+//         }
 
-        const result = await promise;
-        return res.status(result.status).type("html").send(result.html);
-    } catch (error) {
-        console.error("Sports fetch error:", error.message);
-        return res.status(502).send("Unable to fetch stream HTML");
-    }
-});
+//         const result = await promise;
+//         return res.status(result.status).type("html").send(result.html);
+//     } catch (error) {
+//         console.error("Sports fetch error:", error.message);
+//         return res.status(502).send("Unable to fetch stream HTML");
+//     }
+// });
 
 
 
@@ -972,6 +973,114 @@ app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
 //         return res.status(502).send("Unable to fetch stream HTML");
 //     }
 // });
+
+
+
+const AUTO_PLAY_SCRIPT = `
+<script>
+(function autoStartPlayer() {
+    var attempts = 0;
+    var timer = setInterval(function () {
+        attempts++;
+
+        var video = document.querySelector('#J_prismPlayer video');
+        if (video) {
+            video.muted = true;
+        }
+
+        var playBtn = document.querySelector('.prism-big-play-btn');
+        if (playBtn) {
+            playBtn.click();
+            if (video && !video.paused) {
+                clearInterval(timer);
+            }
+        }
+
+        if (attempts > 30) {
+            clearInterval(timer);
+        }
+    }, 500);
+})();
+</script>
+`;
+
+function transformStreamHtml(rawHtml) {
+    let html = typeof rawHtml === "string" ? rawHtml : String(rawHtml || "");
+
+    // CONDITION 1: Existing HLS player
+    html = html.replace(
+        /httpBaseURL\s*:\s*["'][^"']+["']/,
+        'httpBaseURL: "https://jokerzet.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+    );
+
+    // CONDITION 2: ARTC / AliPlayer HTML
+    html = html.replace(
+        /artc:\/\/ws-stream\.uhdmovies\.online\/artc/g,
+        "artc://jokerzet.com/artc-stream"
+    );
+
+    // CONDITION 3: Auto-play / auto-click Aliplayer button
+    // if (!html.includes("autoStartPlayer()")) {
+    //     if (/<\/body>/i.test(html)) {
+    //         html = html.replace(/<\/body>/i, `${AUTO_PLAY_SCRIPT}\n</body>`);
+    //     } else {
+    //         html += `\n${AUTO_PLAY_SCRIPT}`;
+    //     }
+    // }
+
+    return html;
+}
+
+async function fetchAndTransform(id) {
+    const url = `${UPSTREAM}/sports-stream?id=${encodeURIComponent(id)}`;
+    console.log("Fetching upstream:", url);
+
+    const response = await fetchHTML(url);
+    const html = transformStreamHtml(response.data);
+
+    // Sirf 200 status ko cache karo; 429/403/5xx ko cache mat karo
+    if (response.status === 200) {
+        htmlCache.set(id, {
+            expiresAt: Date.now() + CACHE_TTL_MS,
+            status: response.status,
+            html
+        });
+    }
+
+    return {
+        status: response.status,
+        html
+    };
+}
+
+// checkDomain(SPORTS_WHITELIST)
+app.get("/sport/:id", async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        // 1. Cache hit check
+        const cached = getCachedEntry(id);
+        if (cached) {
+            return res.status(cached.status).type("html").send(cached.html);
+        }
+
+        // 2. Agar same id ke liye request abhi in-flight hai toh usi ka wait karo
+        let promise = inflightRequests.get(id);
+        if (!promise) {
+            promise = fetchAndTransform(id).finally(() => {
+                inflightRequests.delete(id);
+            });
+            inflightRequests.set(id, promise);
+        }
+
+        const result = await promise;
+        return res.status(result.status).type("html").send(result.html);
+    } catch (error) {
+        console.error("Sports fetch error:", error.message);
+        return res.status(502).send("Unable to fetch stream HTML");
+    }
+});
+
 
 
 
@@ -1273,6 +1382,234 @@ app.get("/lok-stream-1234/*path", async (req, res) => {
 
 
 
+// app.get("/casino/:id", async (req, res) => {
+//     try {
+//         const id = encodeURIComponent(req.params.id);
+//         const url = `${CASINO_UPSTREAM}/casino-stream?id=${id}`;
+
+//         console.log("Fetching:", url);
+
+//         const response = await fetchHTMLWithAutoRotate(url, MAX_403_ATTEMPTS);
+//         let html = typeof response.data === "string" ? response.data : "";
+
+//         if (response.status !== 200 || isBlockedResponse(response.status, html)) {
+//             res.set("Cache-Control", "no-store");
+//             return res
+//                 .status(response.status === 200 ? 403 : response.status)
+//                 .type("html")
+//                 .send(html);
+//         }
+
+//         html = html
+//             .replaceAll(
+//                 "wss://ws-casino-stream.uhdmovies.online",
+//                 "wss://jokerzet.com"
+//             )
+//             .replaceAll(
+//                 "https://ws-casino-stream.uhdmovies.online",
+//                 "https://jokerzet.com"
+//             )
+//             .replaceAll(
+//                 "/newplayer.min.js",
+//                 "/proxy/newplayer.js"
+//             );
+
+//         res.set("Cache-Control", "no-store");
+//         return res.status(response.status).type("html").send(html);
+//     } catch (error) {
+//         console.error("Casino fetch error:", error.message);
+//         return res.status(502).send("Unable to fetch stream HTML");
+//     }
+// });
+
+
+const CUSTOM_SPINNER_PATCH_SCRIPT = `
+<script>
+(function () {
+  var overlayEl = null;
+
+  function ensureOverlay() {
+    if (overlayEl && document.body.contains(overlayEl)) return overlayEl;
+
+    if (!document.getElementById("custom-nano-spinner-style")) {
+      var style = document.createElement("style");
+      style.id = "custom-nano-spinner-style";
+      style.textContent =
+        "#customNanoSpinnerOverlay{" +
+        "position:fixed;inset:0;display:flex;align-items:center;justify-content:center;" +
+        "background:rgba(8,12,20,0.72);backdrop-filter:blur(4px);z-index:9999;pointer-events:none;}" +
+        "#customNanoSpinnerRing{" +
+        "width:56px;height:56px;border-radius:50%;" +
+        "border:3px solid rgba(255,255,255,0.14);border-top-color:#38bdf8;border-right-color:#a855f7;" +
+        "box-shadow:0 0 24px rgba(56,189,248,0.35);animation:nanoSpin 0.8s linear infinite;}" +
+        "#customNanoSpinnerLabel{" +
+        "position:absolute;margin-top:96px;color:#e2e8f0;font:600 12px/1.2 system-ui,-apple-system,sans-serif;" +
+        "letter-spacing:0.14em;text-transform:uppercase;}" +
+        "@keyframes nanoSpin{to{transform:rotate(360deg);}}";
+      (document.head || document.documentElement).appendChild(style);
+    }
+
+    overlayEl = document.createElement("div");
+    overlayEl.id = "customNanoSpinnerOverlay";
+    overlayEl.innerHTML =
+      '<div id="customNanoSpinnerRing"></div>' +
+      '<div id="customNanoSpinnerLabel">Loading</div>';
+
+    if (document.body) {
+      document.body.appendChild(overlayEl);
+    }
+    return overlayEl;
+  }
+
+  function hideOverlay() {
+    if (overlayEl && overlayEl.parentNode) {
+      overlayEl.parentNode.removeChild(overlayEl);
+    }
+    overlayEl = null;
+  }
+
+  function isLegacySpinnerCanvas(node) {
+    if (!node || node.tagName !== "CANVAS") return false;
+    if (node.id === "customNanoSpinnerOverlay") return false;
+    var pos = node.style && node.style.position;
+    return pos === "absolute" && node.width >= 60 && node.height >= 60;
+  }
+
+  function watchBody() {
+    if (!document.body || !window.MutationObserver) return;
+
+    var obs = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var m = mutations[i];
+        for (var j = 0; j < m.addedNodes.length; j++) {
+          var added = m.addedNodes[j];
+          if (isLegacySpinnerCanvas(added)) {
+            added.style.setProperty("display", "none", "important");
+            added.style.setProperty("opacity", "0", "important");
+            ensureOverlay();
+          }
+        }
+        for (var k = 0; k < m.removedNodes.length; k++) {
+          var removed = m.removedNodes[k];
+          if (isLegacySpinnerCanvas(removed)) {
+            hideOverlay();
+          }
+        }
+      }
+    });
+
+    obs.observe(document.body, { childList: true, subtree: false });
+  }
+
+  if (document.body) {
+    watchBody();
+  } else {
+    document.addEventListener("DOMContentLoaded", watchBody, { once: true });
+  }
+
+  window.__customSpinnerApi = {
+    create: function () {
+      var self = {};
+      var count = 0;
+      self.canvas = ensureOverlay();
+      self.init = function () {
+        self.canvas = ensureOverlay();
+        self.canvas.style.display = "none";
+        return self;
+      };
+      self.showInc = function () {
+        count++;
+        ensureOverlay().style.display = "flex";
+        return self;
+      };
+      self.hideInc = function () {
+        count = Math.max(0, count - 1);
+        if (count === 0 && overlayEl) overlayEl.style.display = "none";
+        return self;
+      };
+      self.dispose = function () {
+        count = 0;
+        hideOverlay();
+        return self;
+      };
+      self.updateText = function (t) {
+        var el = ensureOverlay().querySelector("#customNanoSpinnerLabel");
+        if (el) el.textContent = t || "";
+        return self;
+      };
+      return self;
+    }
+  };
+})();
+</script>
+`;
+
+function replaceCanvasSpinnerBlock(html) {
+    const marker = "function CanvasSpinner(";
+    const startIdx = html.indexOf(marker);
+    if (startIdx === -1) return html;
+
+    const braceStart = html.indexOf("{", startIdx);
+    if (braceStart === -1) return html;
+
+    let depth = 0;
+    let inString = null;
+    let escaped = false;
+    let endIdx = -1;
+
+    for (let i = braceStart; i < html.length; i++) {
+        const ch = html[i];
+        if (escaped) {
+            escaped = false;
+            continue;
+        }
+        if (ch === "\\") {
+            escaped = true;
+            continue;
+        }
+        if (inString) {
+            if (ch === inString) inString = null;
+            continue;
+        }
+        if (ch === "'" || ch === '"' || ch === "`") {
+            inString = ch;
+            continue;
+        }
+        if (ch === "{") depth++;
+        else if (ch === "}") {
+            depth--;
+            if (depth === 0) {
+                endIdx = i;
+                break;
+            }
+        }
+    }
+
+    if (endIdx === -1) return html;
+
+    const replacement =
+        "function CanvasSpinner(canvas, divider) { " +
+        "return window.__customSpinnerApi ? window.__customSpinnerApi.create() : { init:function(){return this;}, showInc:function(){return this;}, hideInc:function(){return this;}, dispose:function(){return this;}, canvas:document.createElement('div') }; " +
+        "}";
+
+    return html.slice(0, startIdx) + replacement + html.slice(endIdx + 1);
+}
+
+function injectCasinoSpinnerUi(rawHtml) {
+    let html = typeof rawHtml === "string" ? rawHtml : "";
+    if (!html || html.includes("custom-nano-spinner-style")) return html;
+
+    html = replaceCanvasSpinnerBlock(html);
+
+    if (/<\/body>/i.test(html)) {
+        return html.replace(/<\/body>/i, `${CUSTOM_SPINNER_PATCH_SCRIPT}\n</body>`);
+    }
+    if (/<\/html>/i.test(html)) {
+        return html.replace(/<\/html>/i, `${CUSTOM_SPINNER_PATCH_SCRIPT}\n</html>`);
+    }
+    return `${html}\n${CUSTOM_SPINNER_PATCH_SCRIPT}`;
+}
+
 app.get("/casino/:id", async (req, res) => {
     try {
         const id = encodeURIComponent(req.params.id);
@@ -1302,8 +1639,10 @@ app.get("/casino/:id", async (req, res) => {
             )
             .replaceAll(
                 "/newplayer.min.js",
-                "/proxy/newplayer.js"
+                "/play/newplayer.js"
             );
+
+        html = injectCasinoSpinnerUi(html);
 
         res.set("Cache-Control", "no-store");
         return res.status(response.status).type("html").send(html);
@@ -1312,6 +1651,9 @@ app.get("/casino/:id", async (req, res) => {
         return res.status(502).send("Unable to fetch stream HTML");
     }
 });
+
+
+
 // ---------------------------------------------
 // HTTP SERVER
 // -----

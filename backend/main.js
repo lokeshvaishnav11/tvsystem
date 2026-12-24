@@ -52,7 +52,7 @@
 
 // html = html.replace(
 //     /httpBaseURL\s*:\s*["'][^"']+["']/,
-//     'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+//     'httpBaseURL: "https://jokerzet.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
 // );
 
 // // console.log("Updated HTML:", html);
@@ -244,7 +244,7 @@
 //         // 2. HTTPS URL replace
 //         html = html.replaceAll(
 //             "https://ws-casino-stream.uhdmovies.online",
-//             "https://shayam-hd-movies.akamster.com"
+//             "https://jokerzet.com"
 //         );
 
 //         return res
@@ -693,7 +693,7 @@ app.use(
 
 //         html = html.replace(
 //             /httpBaseURL\s*:\s*["'][^"']+["']/,
-//             'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+//             'httpBaseURL: "https://jokerzet.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
 //         );
 
 //         return res
@@ -736,14 +736,14 @@ app.use(
 //         // CONDITION 1: Existing HLS player
 //         html = html.replace(
 //             /httpBaseURL\s*:\s*["'][^"']+["']/,
-//             'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+//             'httpBaseURL: "https://jokerzet.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
 //         );
 
 //         // CONDITION 2: ARTC / AliPlayer HTML
 //         // Only replace the hostname in artc:// URLs.
 //         html = html.replace(
 //             /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
-//             "artc://shayam-hd-movies.akamster.com/artc-stream"
+//             "artc://jokerzet.com/artc-stream"
 //         );
 
 //         return res
@@ -781,13 +781,13 @@ function transformStreamHtml(rawHtml) {
     // CONDITION 1: Existing HLS player
     html = html.replace(
         /httpBaseURL\s*:\s*["'][^"']+["']/,
-        'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+        'httpBaseURL: "https://jokerzet.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
     );
 
     // CONDITION 2: ARTC / AliPlayer HTML
     html = html.replace(
           /artc:\/\/ws-stream\.uhdmovies\.online\/artc/g,
-        "artc://shayam-hd-movies.akamster.com/artc-stream"
+        "artc://jokerzet.com/artc-stream"
     );
 
     return html;
@@ -875,13 +875,13 @@ app.get("/sport/:id", checkDomain(SPORTS_WHITELIST), async (req, res) => {
 //     // CONDITION 1: Existing HLS player
 //     html = html.replace(
 //         /httpBaseURL\s*:\s*["'][^"']+["']/,
-//         'httpBaseURL: "https://shayam-hd-movies.akamster.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
+//         'httpBaseURL: "https://jokerzet.com/cdn-live/cdn-2-m3u8.uhdmovies.online/live"'
 //     );
 
 //     // CONDITION 2: ARTC / AliPlayer HTML
 //     html = html.replace(
 //         /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/)/g,
-//         "artc://shayam-hd-movies.akamster.com/artc-stream"
+//         "artc://jokerzet.com/artc-stream"
 //     );
 
 //     return html;
@@ -1244,12 +1244,12 @@ app.get("/lok-stream-1234/*path", async (req, res) => {
 
 //         html = html.replaceAll(
 //             "wss://ws-casino-stream.uhdmovies.online",
-//             "wss://shayam-hd-movies.akamster.com"
+//             "wss://jokerzet.com"
 //         );
 
 //         html = html.replaceAll(
 //             "https://ws-casino-stream.uhdmovies.online",
-//             "https://shayam-hd-movies.akamster.com"
+//             "https://jokerzet.com"
 //         );
 
 //          html = html.replaceAll(
@@ -1294,11 +1294,11 @@ app.get("/casino/:id", async (req, res) => {
         html = html
             .replaceAll(
                 "wss://ws-casino-stream.uhdmovies.online",
-                "wss://shayam-hd-movies.akamster.com"
+                "wss://jokerzet.com"
             )
             .replaceAll(
                 "https://ws-casino-stream.uhdmovies.online",
-                "https://shayam-hd-movies.akamster.com"
+                "https://jokerzet.com"
             )
             .replaceAll(
                 "/newplayer.min.js",
@@ -1383,7 +1383,7 @@ app.get("/p2.php", async (req, res) => {
         const updatedBody = body.replaceAll(
             // "wss://ws-casino-stream.uhdmovies.online",
             "wss://ws-stream-cd1.uhdmovies.online",
-            "wss://shayam-hd-movies.akamster.com/casino-ws"
+            "wss://jokerzet.com/casino-ws"
         );
 
         return res
@@ -1415,7 +1415,7 @@ app.get("/p2.php", async (req, res) => {
 //     try {
 //         const incoming = new URL(
 //             request.url,
-//             `https://shayam-hd-movies.akamster.com`
+//             `https://jokerzet.com`
 //         );
 
 //         // Dynamic path and query parameters
@@ -1557,7 +1557,7 @@ server.on("upgrade", (request, socket, head) => {
     try {
         const incoming = new URL(
             request.url,
-            "https://shayam-hd-movies.akamster.com"
+            "https://jokerzet.com"
         );
 
         console.log(incoming,"incoming")
@@ -1835,7 +1835,7 @@ server.on("upgrade", (request, socket, head) => {
 
 //             request.url,
 
-//             "https://shayam-hd-movies.akamster.com"
+//             "https://jokerzet.com"
 
 //         );
 

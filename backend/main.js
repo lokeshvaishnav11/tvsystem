@@ -334,14 +334,15 @@ const SPORTS_WHITELIST = [
     "exchall99.com",
     // "baalpha.xyz",
     // "diamondexch9.org",
-    "sportcorebet.com",
+    // "sportcorebet.com",
     // "dev.codequore.in",
     "gateway.skyamiri.com",
     "sikka777.live",
-    "tarzanplay.space",
-    "jackpotwinzo.com",
+    // "tarzanplay.space",
+    // "jackpotwinzo.com",
     "worldplay777.com",
     "BigPlay.win", // start 15 days date 23 dec 2026 pending 
+    "betrao365.com",
 ];
 
 // =============================================

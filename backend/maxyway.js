@@ -1932,7 +1932,7 @@ app.get("/p2.php", async (req, res) => {
 
 
 const CASINO_WS_UPSTREAM = "wss://ws-stream-cd1.uhdmovies.online";
-const CASINO_WS_2 = "stream2.trubets365.com/stream/c";
+const CASINO_WS_2 = "wss://stream2.trubets365.com/stream/c";
 
 const server = http.createServer(app);
 

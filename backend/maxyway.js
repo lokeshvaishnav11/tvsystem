@@ -1968,7 +1968,7 @@ server.on("upgrade", (request, socket, head) => {
         //     ? CASINO_WS_UPSTREAM
         //     : WS_UPSTREAM;
 
-        const upstreamBase = CASINO_WS_2
+        const upstreamBase = CASINO_WS_2;
 
         // Original path aur query parameters preserve.
         const upstreamUrl = new URL(

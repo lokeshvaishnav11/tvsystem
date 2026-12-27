@@ -2003,7 +2003,7 @@ server.on("upgrade", (request, socket, head) => {
             // const torAgent = new SocksProxyAgent("socks5h://127.0.0.1:9050");
 
             const upstream = new WebSocket(upstreamUrl.href, {
-                 agent: proxyAgent,
+                //  agent: proxyAgent,
                 perMessageDeflate: false,
                 origin: "https://stream.trubets365.com",
                 referrer: "https://stream.trubets365.com/",

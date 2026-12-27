@@ -387,8 +387,8 @@ const PROXY_URL = "socks5h://tUzdMI6Ma7GOksG0:S8rvJ4L9Jv581j4I@geo.iproyal.com:1
 
 const proxyAgent = PROXY_URL
     ? new SocksProxyAgent(PROXY_URL, {
-        keepAlive: true,
-        maxSockets: 50
+        // keepAlive: true,
+        // maxSockets: 50
     })
     : undefined;
 const HEADERS = {

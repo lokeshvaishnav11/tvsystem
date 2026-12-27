@@ -2009,10 +2009,17 @@ server.on("upgrade", (request, socket, head) => {
 
             const upstream = new WebSocket(upstreamUrl.href, {
                 //  agent: proxyAgent,
-                perMessageDeflate: false,
-                origin: "https://stream.trubets365.com",
-                referrer: "https://stream.trubets365.com/",
+                // perMessageDeflate: false,
+                // origin: "https://stream.trubets365.com",
+                // referrer: "https://stream.trubets365.com/",
                 // handshakeTimeout: 15000
+                perMessageDeflate: false,
+    origin: "https://stream.trubets365.com",
+    headers: {
+        Origin: "https://stream.trubets365.com",
+        Referer: "https://stream.trubets365.com/",
+        "User-Agent": request.headers["user-agent"] || "Mozilla/5.0"
+    }
             });
 
             const pendingMessages = [];

@@ -1932,6 +1932,7 @@ app.get("/p2.php", async (req, res) => {
 
 
 const CASINO_WS_UPSTREAM = "wss://ws-stream-cd1.uhdmovies.online";
+const CASINO_WS_2 = "stream2.trubets365.com/stream/c";
 
 const server = http.createServer(app);
 
@@ -1963,9 +1964,11 @@ server.on("upgrade", (request, socket, head) => {
             : incoming.pathname;
 
         // Select upstream dynamically.
-        const upstreamBase = isCasino
-            ? CASINO_WS_UPSTREAM
-            : WS_UPSTREAM;
+        // const upstreamBase = isCasino
+        //     ? CASINO_WS_UPSTREAM
+        //     : WS_UPSTREAM;
+
+        const upstreamBase = CASINO_WS_2
 
         // Original path aur query parameters preserve.
         const upstreamUrl = new URL(

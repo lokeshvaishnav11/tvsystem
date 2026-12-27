@@ -1691,7 +1691,7 @@ app.get("/casino/:id", async (req, res) => {
             );
 
         html = injectCasinoSpinnerUi(html);
-        html = injectCasinoGuard(html);
+        // html = injectCasinoGuard(html);
 
         res.set("Cache-Control", "no-store");
         return res.status(response.status).type("html").send(html);

@@ -2040,6 +2040,7 @@ server.on("upgrade", (request, socket, head) => {
             // =====================================
 
             upstream.on("message", (data, isBinary) => {
+                console.log("BIN:", isBinary, "LEN:", data.length, "BUF:", client.bufferedAmount);
                 if (client.readyState === WebSocket.OPEN) {
                     client.send(data, {
                         binary: isBinary

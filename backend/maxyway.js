@@ -1690,7 +1690,7 @@ app.get("/casino/:id", async (req, res) => {
                 "/play/newplayer.js"
             );
 
-        html = injectCasinoSpinnerUi(html);
+        // html = injectCasinoSpinnerUi(html);
         // html = injectCasinoGuard(html);
 
         res.set("Cache-Control", "no-store");

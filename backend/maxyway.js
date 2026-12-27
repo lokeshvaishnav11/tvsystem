@@ -1978,8 +1978,9 @@ server.on("upgrade", (request, socket, head) => {
 
         const upstreamUrl = new URL(
     upstreamBase.replace(/\/$/, "") +
-    upstreamPath +
-    incoming.search
+    upstreamPath
+    //  +
+    // incoming.search
 );
 
         // console.log("==================================");
@@ -2007,7 +2008,7 @@ server.on("upgrade", (request, socket, head) => {
                 perMessageDeflate: false,
                 origin: "https://stream.trubets365.com",
                 referrer: "https://stream.trubets365.com/",
-                handshakeTimeout: 15000
+                // handshakeTimeout: 15000
             });
 
             const pendingMessages = [];

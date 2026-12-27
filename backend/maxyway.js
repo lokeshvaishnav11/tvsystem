@@ -2005,8 +2005,8 @@ server.on("upgrade", (request, socket, head) => {
             const upstream = new WebSocket(upstreamUrl.href, {
                 //  agent: proxyAgent,
                 perMessageDeflate: false,
-                origin: "https://stream-s-43.uhdmovies.online",
-                referrer: "https://stream-s-43.uhdmovies.online/",
+                origin: "https://stream.trubets365.com",
+                referrer: "https://stream.trubets365.com/",
                 handshakeTimeout: 15000
             });
 

@@ -1689,6 +1689,10 @@ app.get("/casino/:id", async (req, res) => {
                 "/newplayer.min.js",
                 "/play/newplayer.js"
             );
+            html = html.replace(
+  /visibilityInterval\s*=\s*setInterval\([^;]*\);?/g,
+  ""
+);
 
         // html = injectCasinoSpinnerUi(html);
         // html = injectCasinoGuard(html);

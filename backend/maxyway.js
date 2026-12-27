@@ -1665,7 +1665,7 @@ app.get("/casino/:id", async (req, res) => {
 
         console.log("Fetching:", url);
 
-        const response = await fetchHTMLWithAutoRotate(url, MAX_403_ATTEMPTS);
+        const response = await fetchHTML(url, MAX_403_ATTEMPTS);
         let html = typeof response.data === "string" ? response.data : "";
 
         if (response.status !== 200 || isBlockedResponse(response.status, html)) {

@@ -1971,10 +1971,16 @@ server.on("upgrade", (request, socket, head) => {
         const upstreamBase = CASINO_WS_2;
 
         // Original path aur query parameters preserve.
+        // const upstreamUrl = new URL(
+        //     upstreamPath + incoming.search,
+        //     upstreamBase
+        // );
+
         const upstreamUrl = new URL(
-            upstreamPath + incoming.search,
-            upstreamBase
-        );
+    upstreamBase.replace(/\/$/, "") +
+    upstreamPath +
+    incoming.search
+);
 
         // console.log("==================================");
         // console.log("WS Type:", isCasino ? "CASINO" : "NORMAL");

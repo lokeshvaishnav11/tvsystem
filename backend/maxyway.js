@@ -590,8 +590,8 @@ async function fetchHTML(url, freshAgent = null) {
         proxy: false,
         headers: {
             Accept: "text/html",
-            Referer: "https://allpanelex.site/",
-            Origin: "https://allpanelex.site",
+            Referer: "https://cricx999.com/",
+            Origin: "https://cricx999.com/",
             ...HEADERS
         },
         timeout: 20000,
@@ -658,6 +658,12 @@ app.use(
     )
 );
 
+app.use(
+    "/truebet",
+    express.static(
+        path.join(__dirname, "public", "truebet")
+    )
+);
 app.use(
 
     "/minlodar",
@@ -1934,9 +1940,366 @@ app.get("/p2.php", async (req, res) => {
 // });
 
 
+app.get("/casino-temp/:id", async (req, res) => {
+    try {
+        const id = encodeURIComponent(req.params.id);
+        const url = `https://stream.trubets365.com?id=${id}`;
+
+        console.log("Fetching:", url);
+
+        const response = await fetchHTML(url, MAX_403_ATTEMPTS);
+        let html = typeof response.data === "string" ? response.data : "";
+
+        if (response.status !== 200 || isBlockedResponse(response.status, html)) {
+            res.set("Cache-Control", "no-store");
+            return res
+                .status(response.status === 200 ? 403 : response.status)
+                .type("html")
+                .send(html);
+        }
+
+        html = html
+            // WebSocket / stream URLs (both old & new)
+            .replaceAll(
+                "wss://ws-casino-stream.uhdmovies.online",
+                "wss://jokerzet.com"
+            )
+            .replaceAll(
+                "https://ws-casino-stream.uhdmovies.online",
+                "https://jokerzet.com"
+            )
+            .replaceAll(
+                "wss://stream2.trubets365.com",
+                "wss://jokerzet.com/2"
+            )
+            .replaceAll(
+                "https://stream2.trubets365.com",
+                "https://jokerzet.com/2"
+            )
+            .replaceAll(
+                "stream2.trubets365.com",
+                "jokerzet.com/2"
+            )
+              .replaceAll(
+                "wss://stream1.trubets365.com",
+                "wss://jokerzet.com/1"
+            )
+            .replaceAll(
+                "https://stream1.trubets365.com",
+                "https://jokerzet.com/1"
+            )
+            .replaceAll(
+                "stream1.trubets365.com",
+                "jokerzet.com/1"
+            )
+            // Player assets (handles query strings like ?v=11 too)
+            .replace(
+                /<link\b[^>]*href=["']?player\/player\.bundle\.css(?:\?[^"']*)?["']?[^>]*>/gi,
+                '<link rel="stylesheet" href="/truebet/player.bundle.css">'
+            )
+            .replace(
+                /<script\b[^>]*src=["']?newplayer\.min\.js(?:\?[^"']*)?["']?[^>]*><\/script>/gi,
+                '<script defer src="/truebet/newplayer.min.js"></script>'
+            )
+            .replace(
+                /<script\b[^>]*src=["']?player\/player\.bundle\.js(?:\?[^"']*)?["']?[^>]*><\/script>/gi,
+                '<script defer src="/truebet/player.bundle.js"></script>'
+            )
+            // .replaceAll(
+            //     "/newplayer.min.js",
+            //     "/play/newplayer.js"
+            // );
+
+        res.set("Cache-Control", "no-store");
+        return res.status(response.status).type("html").send(html);
+    } catch (error) {
+        console.error("Casino fetch error:", error.message);
+        return res.status(502).send("Unable to fetch stream HTML");
+    }
+});
+
+
+// const CASINO_WS_UPSTREAM = "wss://ws-stream-cd1.uhdmovies.online";
+// const CASINO_WS_2 = "wss://stream2.trubets365.com/stream";
+
+// const server = http.createServer(app);
+
+// const wss = new WebSocket.Server({
+//     noServer: true,
+//     perMessageDeflate: false
+// });
+
+// // =============================================
+// // DYNAMIC WEBSOCKET UPGRADE
+// // =============================================
+
+// server.on("upgrade", (request, socket, head) => {
+//     try {
+//         const incoming = new URL(
+//             request.url,
+//             "https://jokerzet.com"
+//         );
+
+//         console.log(incoming,"incoming")
+
+//         // Casino ka route prefix.
+//         // Game name koi bhi ho sakta hai.
+//         // const isCasino = incoming.pathname.startsWith("/casino-ws/");
+
+//         // Casino prefix remove karke actual path nikaalo.
+//         // const upstreamPath = isCasino
+//         //     ? incoming.pathname.slice("/casino-ws".length)
+//         //     : incoming.pathname;
+
+//         // Select upstream dynamically.
+//         // const upstreamBase = isCasino
+//         //     ? CASINO_WS_UPSTREAM
+//         //     : WS_UPSTREAM;
+
+//         const upstreamBase = CASINO_WS_2;
+
+//         // Original path aur query parameters preserve.
+//         // const upstreamUrl = new URL(
+//         //     upstreamPath + incoming.search,
+//         //     upstreamBase
+//         // );
+
+//     //     const upstreamUrl = new URL(
+//     // upstreamBase.replace(/\/$/, "") +
+//     // upstreamPath
+//     // //  +
+//     // // incoming.search
+// // );
+
+//         // console.log("==================================");
+//         // console.log("WS Type:", isCasino ? "CASINO" : "NORMAL");
+//         // console.log("Client Path:", incoming.pathname);
+//         // console.log("Upstream:", upstreamUrl.origin);
+//         // console.log("Game Path:", upstreamUrl.pathname);
+//         // console.log("==================================");
+
+//         wss.handleUpgrade(request, socket, head, (client) => {
+//             console.log(
+//                 "Client WebSocket connected:",
+//                 incoming.pathname
+//             );
+
+//             // =====================================
+//             // CONNECT UPSTREAM
+//             // =====================================
+
+//             // console.log("Connecting to upstream:", upstreamUrl.href);
+//             // const torAgent = new SocksProxyAgent("socks5h://127.0.0.1:9050");
+
+//             const upstream = new WebSocket(incoming.href, {
+//                 //  agent: proxyAgent,
+//                 // perMessageDeflate: false,
+//                 // origin: "https://stream.trubets365.com",
+//                 // referrer: "https://stream.trubets365.com/",
+//                 // handshakeTimeout: 15000
+//                 perMessageDeflate: false,
+//     origin: "https://stream.trubets365.com",
+//     headers: {
+//         Origin: "https://stream.trubets365.com",
+//         Referer: "https://stream.trubets365.com/",
+//         "User-Agent": request.headers["user-agent"] || "Mozilla/5.0"
+//     }
+//             });
+
+//             const pendingMessages = [];
+
+//             // =====================================
+//             // UPSTREAM OPEN
+//             // =====================================
+
+//             upstream.on("open", () => {
+//                 // console.log(
+//                 //     "Upstream connected:",
+//                 //     upstreamUrl.pathname
+//                 // );
+
+//                 for (const message of pendingMessages) {
+//                     if (upstream.readyState !== WebSocket.OPEN) {
+//                         break;
+//                     }
+
+//                     upstream.send(message.data, {
+//                         binary: message.isBinary
+//                     });
+//                 }
+
+//                 pendingMessages.length = 0;
+//             });
+
+//             // =====================================
+//             // UPSTREAM -> CLIENT
+//             // =====================================
+
+//             upstream.on("message", (data, isBinary) => {
+//                 console.log("BIN:", isBinary, "LEN:", data.length, "BUF:", client.bufferedAmount);
+//                 if (client.readyState === WebSocket.OPEN) {
+//                     client.send(data, {
+//                         binary: isBinary
+//                     });
+//                 }
+//             });
+
+//             // =====================================
+//             // CLIENT -> UPSTREAM
+//             // =====================================
+
+//             client.on("message", (data, isBinary) => {
+//                 if (upstream.readyState === WebSocket.OPEN) {
+//                     upstream.send(data, {
+//                         binary: isBinary
+//                     });
+//                 } else if (
+//                     upstream.readyState === WebSocket.CONNECTING
+//                 ) {
+//                     pendingMessages.push({
+//                         data,
+//                         isBinary
+//                     });
+//                 }
+//             });
+
+//             // =====================================
+//             // UPSTREAM UPGRADE SUCCESS
+//             // =====================================
+
+//             upstream.on("upgrade", (response) => {
+//                 console.log(
+//                     "Upstream upgraded:",
+//                     response.statusCode
+//                 );
+//             });
+
+//             // =====================================
+//             // UPSTREAM HTTP REJECTION
+//             // =====================================
+
+//          upstream.on("unexpected-response", (req, response) => {
+//     console.error("\n========== WS UPSTREAM FAILURE ==========");
+
+//     console.error("HTTP Status:", response.statusCode);
+//     console.error("Status Message:", response.statusMessage);
+//     // console.error("Duration:", Date.now() - startedAt, "ms");
+//     // console.error("Host:", upstreamUrl.host);
+//     // console.error("Path:", upstreamUrl.pathname);
+
+//     console.error("Response Headers:", {
+//         server: response.headers.server,
+//         via: response.headers.via,
+//         "cf-ray": response.headers["cf-ray"],
+//         "cf-cache-status": response.headers["cf-cache-status"],
+//         "content-type": response.headers["content-type"],
+//         "retry-after": response.headers["retry-after"]
+//     });
+
+//     console.error("Request Headers:", {
+//         origin: req.getHeader("origin"),
+//         host: req.getHeader("host"),
+//         upgrade: req.getHeader("upgrade")
+//     });
+
+//     let body = "";
+
+//     response.on("data", (chunk) => {
+//         if (body.length < 4096) {
+//             body += chunk.toString("utf8");
+//         }
+//     });
+
+//     response.on("end", () => {
+//         console.error("Response Body:", body);
+//         console.error("========================================\n");
+
+//         if (client.readyState === WebSocket.OPEN) {
+//             client.close(1011, "Upstream HTTP error");
+//         }
+//     });
+// });
+//             // =====================================
+//             // UPSTREAM ERROR
+//             // =====================================
+
+//             upstream.on("error", (error) => {
+//                 console.error(
+//                     "Upstream WebSocket error:",
+//                     error.message
+//                 );
+
+//                 if (client.readyState === WebSocket.OPEN) {
+//                     client.close(
+//                         1011,
+//                         "Upstream connection failed"
+//                     );
+//                 }
+//             });
+
+//             // =====================================
+//             // CLIENT ERROR
+//             // =====================================
+
+//             client.on("error", (error) => {
+//                 console.error(
+//                     "Client WebSocket error:",
+//                     error.message
+//                 );
+//             });
+
+//             // =====================================
+//             // UPSTREAM CLOSE
+//             // =====================================
+
+//             upstream.on("close", (code, reason) => {
+//                 console.log(
+//                     "Upstream closed:",
+//                     code,
+//                     reason.toString()
+//                 );
+
+//                 pendingMessages.length = 0;
+
+//                 if (client.readyState === WebSocket.OPEN) {
+//                     client.close();
+//                 }
+//             });
+
+//             // =====================================
+//             // CLIENT CLOSE
+//             // =====================================
+
+//             client.on("close", () => {
+//                 console.log(
+//                     "Client disconnected:",
+//                     incoming.pathname
+//                 );
+
+//                 pendingMessages.length = 0;
+
+//                 if (upstream.readyState === WebSocket.CONNECTING) {
+//                     upstream.terminate();
+//                 } else if (upstream.readyState === WebSocket.OPEN) {
+//                     upstream.close();
+//                 }
+//             });
+//         });
+
+//     } catch (error) {
+//         console.error(
+//             "WebSocket upgrade error:",
+//             error.message
+//         );
+
+//         socket.destroy();
+//     }
+// });
+
 
 const CASINO_WS_UPSTREAM = "wss://ws-stream-cd1.uhdmovies.online";
-const CASINO_WS_2 = "wss://stream2.trubets365.com/stream/c";
+const CASINO_WS_2 = "wss://stream2.trubets365.com/stream";
+const CASINO_WS_1 = "wss://stream1.trubets365.com/stream";
 
 const server = http.createServer(app);
 
@@ -1944,6 +2307,30 @@ const wss = new WebSocket.Server({
     noServer: true,
     perMessageDeflate: false
 });
+
+function resolveUpstreamRoute(pathname) {
+    let upstreamBase = CASINO_WS_2;
+    let routePath = pathname;
+
+    if (routePath === "/1" || routePath.startsWith("/1/")) {
+        upstreamBase = CASINO_WS_1;
+        routePath = routePath.slice(2) || "/";
+    } else if (routePath === "/2" || routePath.startsWith("/2/")) {
+        upstreamBase = CASINO_WS_2;
+        routePath = routePath.slice(2) || "/";
+    }
+
+    const subPath = routePath.startsWith("/stream/")
+        ? routePath.slice("/stream".length)
+        : routePath === "/stream"
+          ? ""
+          : routePath;
+
+    return {
+        upstreamBase: upstreamBase.replace(/\/+$/, ""),
+        subPath
+    };
+}
 
 // =============================================
 // DYNAMIC WEBSOCKET UPGRADE
@@ -1956,43 +2343,12 @@ server.on("upgrade", (request, socket, head) => {
             "https://jokerzet.com"
         );
 
-        console.log(incoming,"incoming")
+        console.log(incoming, "incoming");
 
-        // Casino ka route prefix.
-        // Game name koi bhi ho sakta hai.
-        const isCasino = incoming.pathname.startsWith("/casino-ws/");
+        const { upstreamBase, subPath } = resolveUpstreamRoute(incoming.pathname);
+        const upstreamUrl = `${upstreamBase}${subPath}${incoming.search}`;
 
-        // Casino prefix remove karke actual path nikaalo.
-        const upstreamPath = isCasino
-            ? incoming.pathname.slice("/casino-ws".length)
-            : incoming.pathname;
-
-        // Select upstream dynamically.
-        // const upstreamBase = isCasino
-        //     ? CASINO_WS_UPSTREAM
-        //     : WS_UPSTREAM;
-
-        const upstreamBase = CASINO_WS_2;
-
-        // Original path aur query parameters preserve.
-        // const upstreamUrl = new URL(
-        //     upstreamPath + incoming.search,
-        //     upstreamBase
-        // );
-
-        const upstreamUrl = new URL(
-    upstreamBase.replace(/\/$/, "") +
-    upstreamPath
-    //  +
-    // incoming.search
-);
-
-        // console.log("==================================");
-        // console.log("WS Type:", isCasino ? "CASINO" : "NORMAL");
-        // console.log("Client Path:", incoming.pathname);
-        // console.log("Upstream:", upstreamUrl.origin);
-        // console.log("Game Path:", upstreamUrl.pathname);
-        // console.log("==================================");
+        console.log("Connecting to upstream:", upstreamUrl);
 
         wss.handleUpgrade(request, socket, head, (client) => {
             console.log(
@@ -2004,22 +2360,14 @@ server.on("upgrade", (request, socket, head) => {
             // CONNECT UPSTREAM
             // =====================================
 
-            console.log("Connecting to upstream:", upstreamUrl.href);
-            // const torAgent = new SocksProxyAgent("socks5h://127.0.0.1:9050");
-
-            const upstream = new WebSocket(upstreamUrl.href, {
-                //  agent: proxyAgent,
-                // perMessageDeflate: false,
-                // origin: "https://stream.trubets365.com",
-                // referrer: "https://stream.trubets365.com/",
-                // handshakeTimeout: 15000
+            const upstream = new WebSocket(upstreamUrl, {
                 perMessageDeflate: false,
-    origin: "https://stream.trubets365.com",
-    headers: {
-        Origin: "https://stream.trubets365.com",
-        Referer: "https://stream.trubets365.com/",
-        "User-Agent": request.headers["user-agent"] || "Mozilla/5.0"
-    }
+                origin: "https://stream.trubets365.com",
+                headers: {
+                    Origin: "https://stream.trubets365.com",
+                    Referer: "https://stream.trubets365.com/",
+                    "User-Agent": request.headers["user-agent"] || "Mozilla/5.0"
+                }
             });
 
             const pendingMessages = [];
@@ -2029,10 +2377,7 @@ server.on("upgrade", (request, socket, head) => {
             // =====================================
 
             upstream.on("open", () => {
-                console.log(
-                    "Upstream connected:",
-                    upstreamUrl.pathname
-                );
+                console.log("Upstream connected:", upstreamUrl);
 
                 for (const message of pendingMessages) {
                     if (upstream.readyState !== WebSocket.OPEN) {
@@ -2094,47 +2439,45 @@ server.on("upgrade", (request, socket, head) => {
             // UPSTREAM HTTP REJECTION
             // =====================================
 
-         upstream.on("unexpected-response", (req, response) => {
-    console.error("\n========== WS UPSTREAM FAILURE ==========");
+            upstream.on("unexpected-response", (req, response) => {
+                console.error("\n========== WS UPSTREAM FAILURE ==========");
+                console.error("HTTP Status:", response.statusCode);
+                console.error("Status Message:", response.statusMessage);
+                console.error("Upstream URL:", upstreamUrl);
 
-    console.error("HTTP Status:", response.statusCode);
-    console.error("Status Message:", response.statusMessage);
-    // console.error("Duration:", Date.now() - startedAt, "ms");
-    console.error("Host:", upstreamUrl.host);
-    console.error("Path:", upstreamUrl.pathname);
+                console.error("Response Headers:", {
+                    server: response.headers.server,
+                    via: response.headers.via,
+                    "cf-ray": response.headers["cf-ray"],
+                    "cf-cache-status": response.headers["cf-cache-status"],
+                    "content-type": response.headers["content-type"],
+                    "retry-after": response.headers["retry-after"]
+                });
 
-    console.error("Response Headers:", {
-        server: response.headers.server,
-        via: response.headers.via,
-        "cf-ray": response.headers["cf-ray"],
-        "cf-cache-status": response.headers["cf-cache-status"],
-        "content-type": response.headers["content-type"],
-        "retry-after": response.headers["retry-after"]
-    });
+                console.error("Request Headers:", {
+                    origin: req.getHeader("origin"),
+                    host: req.getHeader("host"),
+                    upgrade: req.getHeader("upgrade")
+                });
 
-    console.error("Request Headers:", {
-        origin: req.getHeader("origin"),
-        host: req.getHeader("host"),
-        upgrade: req.getHeader("upgrade")
-    });
+                let body = "";
 
-    let body = "";
+                response.on("data", (chunk) => {
+                    if (body.length < 4096) {
+                        body += chunk.toString("utf8");
+                    }
+                });
 
-    response.on("data", (chunk) => {
-        if (body.length < 4096) {
-            body += chunk.toString("utf8");
-        }
-    });
+                response.on("end", () => {
+                    console.error("Response Body:", body);
+                    console.error("========================================\n");
 
-    response.on("end", () => {
-        console.error("Response Body:", body);
-        console.error("========================================\n");
+                    if (client.readyState === WebSocket.OPEN) {
+                        client.close(1011, "Upstream HTTP error");
+                    }
+                });
+            });
 
-        if (client.readyState === WebSocket.OPEN) {
-            client.close(1011, "Upstream HTTP error");
-        }
-    });
-});
             // =====================================
             // UPSTREAM ERROR
             // =====================================
@@ -2201,7 +2544,6 @@ server.on("upgrade", (request, socket, head) => {
                 }
             });
         });
-
     } catch (error) {
         console.error(
             "WebSocket upgrade error:",

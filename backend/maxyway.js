@@ -1054,8 +1054,13 @@ function transformStreamHtml(rawHtml) {
     );
 
     // CONDITION 2: ARTC / AliPlayer HTML
-    html = html.replace(
-        /artc:\/\/ws-stream\.uhdmovies\.online\/artc/g,
+  html = html
+    .replace(
+        /artc:\/\/ws-stream\.uhdmovies\.online\/artc(?=\/|$|["'\s<>?])/g,
+        "artc://jokerzet.com/artc-stream/old"
+    )
+    .replace(
+        /artc:\/\/stream-cdnx\.uhdmovies\.online(?=\/|$|["'\s<>?])/g,
         "artc://jokerzet.com/artc-stream"
     );
 
@@ -1169,7 +1174,73 @@ app.get("/e-sports/:id", async (req, res) => {
 });
 
 
-const ARTC_HTTP_UPSTREAM = "https://ws-stream.uhdmovies.online/artc";
+const ARTC_HTTP_UPSTREAM_2 = "https://ws-stream.uhdmovies.online/artc";
+
+app.post("/artc-stream/old/*streamPath", async (req, res) => {
+    try {
+        const parts = req.params.streamPath;
+
+        const streamPath = Array.isArray(parts)
+            ? parts.join("/")
+            : String(parts || "");
+
+        const cleanPath = streamPath.replace(/^\/+/, "");
+        if (
+            !cleanPath ||
+            cleanPath.split("/").some((part) => part === "." || part === "..")
+        ) {
+            return res.status(400).send("Invalid stream path");
+        }
+
+        // Agar upstream actually ws-stream.uhdmovies.online/artc hai:
+        const base = ARTC_HTTP_UPSTREAM_2.replace(/\/+$/, "");
+        const upstreamUrl = new URL(`${base}/${cleanPath}`);
+
+        const incomingQuery = new URL(req.originalUrl, "http://localhost").searchParams;
+        for (const [key, value] of incomingQuery.entries()) {
+            upstreamUrl.searchParams.append(key, value);
+        }
+
+        console.log("ARTC_HTTP_UPSTREAM_2 =", ARTC_HTTP_UPSTREAM_2);
+        console.log("upstreamUrl =", upstreamUrl.href);
+
+        const headers = {
+            "Content-Type": req.headers["content-type"] || "application/octet-stream",
+            Accept: "application/octet-stream",
+            Origin: "https://stream-s-43.uhdmovies.online",
+            Referer: "https://stream-s-43.uhdmovies.online/"
+        };
+
+        const upstreamResponse = await fetch(upstreamUrl, {
+            method: "POST",
+            headers,
+            body: req,
+            duplex: "half"
+        });
+
+        res.status(upstreamResponse.status);
+        res.setHeader(
+            "Content-Type",
+            upstreamResponse.headers.get("content-type") || "application/octet-stream"
+        );
+
+        if (!upstreamResponse.body) {
+            return res.end();
+        }
+
+        await pipeline(Readable.fromWeb(upstreamResponse.body), res);
+    } catch (error) {
+        console.error("ARTC POST error:", error.message);
+
+        if (!res.headersSent) {
+            return res.status(502).send("Upstream error");
+        }
+
+        res.destroy(error);
+    }
+});
+
+const ARTC_HTTP_UPSTREAM = "https://stream-cdnx.uhdmovies.online";
 
 app.post("/artc-stream/*streamPath", async (req, res) => {
     try {
@@ -1244,6 +1315,8 @@ app.post("/artc-stream/*streamPath", async (req, res) => {
         res.destroy(error);
     }
 });
+
+
 
 // ---------------------------------------------
 // HLS PLAYLIST

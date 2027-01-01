@@ -42,45 +42,45 @@
         if (!hasUplineError && !tripped && loader) loader.style.display = 'flex';
     }
 
-    function killPlayerOnDevTools() {
-        if (tripped) return;
-        tripped = true;
+    // function killPlayerOnDevTools() {
+    //     if (tripped) return;
+    //     tripped = true;
 
-        try {
-            if (playerInstance) {
-                if (playerInstance.pause) playerInstance.pause();
-                if (playerInstance.dispose) playerInstance.dispose();
-            }
-        } catch (e) {}
+    //     try {
+    //         if (playerInstance) {
+    //             if (playerInstance.pause) playerInstance.pause();
+    //             if (playerInstance.dispose) playerInstance.dispose();
+    //         }
+    //     } catch (e) {}
 
-        document.querySelectorAll('#J_prismPlayer video').forEach(function (v) {
-            try {
-                v.pause();
-                v.src = '';
-                v.load();
-            } catch (e) {}
-        });
+    //     document.querySelectorAll('#J_prismPlayer video').forEach(function (v) {
+    //         try {
+    //             v.pause();
+    //             v.src = '';
+    //             v.load();
+    //         } catch (e) {}
+    //     });
 
-        var container = document.getElementById('J_prismPlayer');
-        if (container) container.innerHTML = '';
+    //     var container = document.getElementById('J_prismPlayer');
+    //     if (container) container.innerHTML = '';
 
-        hideLoader();
+    //     hideLoader();
 
-        try {
-            (new Function('debugger'))();
-        } catch (e) {}
+    //     try {
+    //         (new Function('debugger'))();
+    //     } catch (e) {}
 
-        var guard = document.createElement('div');
-        guard.id = 'devtools-guard-screen';
-        guard.style.cssText = [
-            'position:fixed', 'inset:0', 'z-index:2147483647',
-            'display:flex', 'justify-content:center', 'align-items:center',
-            'background:#000', 'color:#fff', 'font-family:Arial,sans-serif',
-            'font-size:18px', 'text-align:center', 'padding:0 20px'
-        ].join(';');
-        guard.textContent = 'Inspection is not allowed for this stream.';
-        document.body.appendChild(guard);
-    }
+    //     var guard = document.createElement('div');
+    //     guard.id = 'devtools-guard-screen';
+    //     guard.style.cssText = [
+    //         'position:fixed', 'inset:0', 'z-index:2147483647',
+    //         'display:flex', 'justify-content:center', 'align-items:center',
+    //         'background:#000', 'color:#fff', 'font-family:Arial,sans-serif',
+    //         'font-size:18px', 'text-align:center', 'padding:0 20px'
+    //     ].join(';');
+    //     guard.textContent = 'Inspection is not allowed for this stream.';
+    //     document.body.appendChild(guard);
+    // }
 
     // Sirf top-level window par docked DevTools size check (iframe false positives avoid)
     if (window.top === window.self) {
@@ -91,9 +91,9 @@
             }
             var wGap = (window.outerWidth - window.innerWidth) > 220;
             var hGap = (window.outerHeight - window.innerHeight) > 220;
-            if (wGap || hGap) {
-                killPlayerOnDevTools();
-            }
+            // if (wGap || hGap) {
+            //     killPlayerOnDevTools();
+            // }
         }, 800);
     }
 
